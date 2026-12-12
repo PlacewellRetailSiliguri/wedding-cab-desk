@@ -200,8 +200,11 @@ function plan(){
   }).sort((a,b)=>a.pick-b.pick);
   const days={};
   for(const t of trips)(days[t.date]||(days[t.date]={date:t.date,trips:[]})).trips.push(t);
+  const onDate=(x,dt)=>x.dates.split(',').map(s=>s.trim()).includes(dt);
+  for(const x of S.cabs)if(x.dedicated&&x.dates)for(const dt of x.dates.split(',').map(s=>s.trim()).filter(v=>/^\d{4}-\d\d-\d\d$/.test(v)))days[dt]||(days[dt]={date:dt,trips:[]});
   for(const d of Object.values(days)){
-    const avail=S.cabs.filter(x=>!x.dates||x.dates.split(',').map(s=>s.trim()).includes(d.date));
+    const avail=S.cabs.filter(x=>!x.dedicated&&(!x.dates||onDate(x,d.date)));
+    d.ded=S.cabs.filter(x=>x.dedicated&&x.dates&&onDate(x,d.date));
     const st={};for(const x of avail)st[x.id]={free:-Infinity,at:null,used:false,busy:0,trips:[]};
     const extras=[];
     const fit=(s,t)=>s.free+(s.at?travel(s.at,t.from):0)*M<=t.pick;
@@ -221,7 +224,7 @@ function plan(){
       const s=st[id];t.dh=s.at?travel(s.at,t.from):0;s.free=Math.max(s.free,t.end);s.at=t.to;s.used=true;s.busy+=t.tr+t.dh;s.trips.push(t);t.cab=id;
     }
     d.st=st;d.extras=extras;d.used=avail.filter(x=>st[x.id].used);d.avail=avail;
-    d.needed=d.used.length+extras.length;d.guests=d.trips.reduce((a,t)=>a+t.pax,0);
+    d.pool=d.used.length+extras.length;d.needed=d.pool+d.ded.length;d.guests=d.trips.reduce((a,t)=>a+t.pax,0);
     d.arrivals=d.trips.filter(t=>t.arr).length;d.departures=d.trips.length-d.arrivals;
   }
   return {trips,days:Object.values(days).sort((a,b)=>a.date<b.date?-1:1)};
@@ -255,24 +258,31 @@ function render(){
   const P=plan();({plan:rPlan,map:rMap,tickets:rTickets,cabs:rCabs,places:rPlaces,settings:rSettings}[tab]||rPlan)(P);
   autoPublish(P);
 }
+function daysTable(P){return `<h2>Cabs needed per date</h2>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Pickups</th><th>Drops</th><th>Guests</th><th>Pickup/drop cabs</th><th>Dedicated</th><th>Total cabs</th><th>Drivers on duty</th></tr></thead><tbody>
+  ${P.days.map(x=>`<tr><td>${nice(x.date)}</td><td>${x.arrivals||0}</td><td>${x.departures||0}</td><td>${x.guests||0}</td><td>${x.pool}${x.pool>x.avail.length?` <span class="warn">(+${x.pool-x.avail.length} to book)</span>`:''}</td><td>${x.ded.length||'–'}</td><td><b>${x.needed}</b></td><td>${[...x.used,...x.ded].map(c=>esc(c.driver)).join(', ')||'—'}</td></tr>`).join('')}
+  </tbody></table></div>`}
 function rPlan(P){
   const m=$('#main');
   if(!P.days.length){m.innerHTML='<h2>No trips yet</h2><p>Add guest train and flight tickets in the Tickets tab, and the cab plan appears here.</p>';return}
   if(!selDate||!P.days.find(d=>d.date===selDate)){const today=ymd(new Date());selDate=(P.days.find(d=>d.date>=today)||P.days[0]).date}
   const d=P.days.find(x=>x.date===selDate);
-  const short=d.needed-d.avail.length;
+  const short=d.pool-d.avail.length;
   const rows=[...d.used.map(x=>({id:x.id,label:x.number,sub:x.driver,s:d.st[x.id]})),...d.extras.map(e=>({id:e.id,label:'Extra cab '+e.id.slice(1),sub:'to book',s:e}))];
+  const dedTxt=d.ded.length?`<p><b>${d.ded.length} dedicated cab${d.ded.length>1?'s':''}</b> on this day: ${[...new Set(d.ded.map(x=>x.dedicated))].map(g=>esc(g)+' ('+d.ded.filter(x=>x.dedicated===g).length+')').join(', ')}. Counted in the total, kept out of pickups and drops.</p>`:'';
+  if(!d.trips.length){m.innerHTML=`<div class="chips" role="group" aria-label="Dates">${P.days.map(x=>`<button class="chip" data-date="${x.date}" aria-pressed="${x.date===selDate}">${nice(x.date)}<b>${x.needed}</b><span class="note">cabs · ${x.trips.length} trips</span></button>`).join('')}</div><div class="kpis"><div class="kpi"><b>${d.needed}</b>cabs needed on ${nice(d.date)}</div></div>${dedTxt}<p class="note">No station or airport trips on this day.</p>`+daysTable(P);m.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selDate=b.dataset.date;render()});return}
   const lo0=new Date(Math.min(...d.trips.map(t=>t.pick-(t.dh||0)*6e4)));lo0.setMinutes(0,0,0);const hi0=new Date(Math.max(...d.trips.map(t=>t.end)));if(hi0.getMinutes()||hi0.getSeconds())hi0.setHours(hi0.getHours()+1,0,0,0);
   const lo=+lo0,hi=+hi0,H=Math.max(1,Math.round((hi-lo)/36e5)),span=hi-lo,pct=v=>((v-lo)/span*100).toFixed(2)+'%',wid=ms=>(ms/span*100).toFixed(2)+'%';
   const idleCabs=d.avail.filter(x=>!d.st[x.id].used);
   m.innerHTML=`
   <div class="chips" role="group" aria-label="Dates">${P.days.map(x=>`<button class="chip" data-date="${x.date}" aria-pressed="${x.date===selDate}">${nice(x.date)}<b>${x.needed}</b><span class="note">cabs · ${x.trips.length} trips</span></button>`).join('')}</div>
   <div class="kpis">
-    <div class="kpi ${short>0?'bad':''}"><b>${d.needed}</b>cabs needed on ${nice(d.date)}</div>
-    <div class="kpi"><b>${d.avail.length}</b>cabs booked for this date</div>
+    <div class="kpi ${short>0?'bad':''}"><b>${d.needed}</b>cabs needed on ${nice(d.date)}${d.ded.length?` (${d.pool} for pickups/drops + ${d.ded.length} dedicated)`:''}</div>
+    <div class="kpi"><b>${d.avail.length}</b>pool cabs booked for pickups/drops</div>
     <div class="kpi"><b>${d.trips.length}</b>trips · ${d.arrivals} pickups, ${d.departures} drops</div>
     <div class="kpi"><b>${d.guests}</b>guests moved</div>
   </div>
+  ${dedTxt}
   ${short>0?`<p class="warn">Book ${short} more cab${short>1?'s':''} for ${nice(d.date)}, or move some guests to shared trips.</p>`:''}
   ${idleCabs.length?`<p class="note">Free all day on ${nice(d.date)}: ${idleCabs.map(x=>esc(x.number+' · '+x.driver)).join(', ')}. Keep them on standby at the venue or release them.</p>`:''}
   <p class="note" id="pubst">${LIVE?'Updating drivers…':'Demo mode: open a driver link from Cabs & drivers to see the driver screen.'}</p>
@@ -291,10 +301,7 @@ function rPlan(P){
    <td><select data-lock="${t.id}" aria-label="Cab for trip">${!t.cab||t.cab[0]==='X'?`<option value="">${esc(cabLabel(t.cab))}</option>`:'<option value="">Auto</option>'}${d.avail.map(x=>`<option value="${x.id}" ${t.cab===x.id?'selected':''}>${esc(x.number+' · '+x.driver)}${t.cab===x.id&&!t.locked?' (auto)':''}</option>`).join('')}</select>${t.warn?`<div class="warn">${esc(t.warn)}</div>`:''}</td>
    <td>${ts.status?`<span class="st ${esc(ts.status)}">${esc({reached:'At pickup',onboard:'Guests in cab',done:'Dropped'}[ts.status]||ts.status)}</span>`:'<span class="note">Planned</span>'}</td></tr>`}).join('')}
   </tbody></table>
-  <h2>Cabs needed per date</h2>
-  <div class="scroll"><table><thead><tr><th>Date</th><th>Pickups</th><th>Drops</th><th>Guests</th><th>Cabs needed</th><th>Booked</th><th>Drivers on duty</th></tr></thead><tbody>
-  ${P.days.map(x=>`<tr><td>${nice(x.date)}</td><td>${x.arrivals}</td><td>${x.departures}</td><td>${x.guests}</td><td><b>${x.needed}</b>${x.needed>x.avail.length?` <span class="warn">(+${x.needed-x.avail.length} to book)</span>`:''}</td><td>${x.avail.length}</td><td>${x.used.map(c=>esc(c.driver)).join(', ')||'—'}</td></tr>`).join('')}
-  </tbody></table></div>`;
+  `+daysTable(P);
   m.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selDate=b.dataset.date;render()});
   m.querySelectorAll('[data-lock]').forEach(s=>s.onchange=async()=>{try{await api.lock(s.dataset.lock,s.value);await refresh();render();toast(s.value?'Cab fixed for this trip':'Back to auto')}catch(e){toast(e.message)}});
   $('#copyday').onclick=()=>{const txt=`${cfg().event} cab sheet – ${nice(d.date)}\n`+d.trips.map(t=>`${hm(new Date(t.pick))} | ${pname(t.from)} → ${pname(t.to)} | ${guestLine(t)} | ${cabLabel(t.cab)}`).join('\n');
@@ -396,9 +403,9 @@ function rTickets(){
 const link=x=>location.origin+location.pathname+'?cab='+encodeURIComponent(x.token);
 function rCabs(){
   crud('cabs',[{k:'number',l:'Cab number',req:1,ph:'WB 74 A 1234'},{k:'driver',l:'Driver name',req:1},{k:'phone',l:'Driver phone',t:'tel'},{k:'kind',l:'Vehicle',ph:'Innova / Dzire'},
-    {k:'seats',l:'Guest seats',t:'number',d:4},{k:'dates',l:'Booked dates (blank = all)',ph:'2027-01-22, 2027-01-23'}],
+    {k:'seats',l:'Guest seats',t:'number',d:4},{k:'dates',l:'Booked dates (blank = all)',ph:'2026-12-18, 2026-12-19'},{k:'dedicated',l:'Dedicated to (blank = pickup/drop pool)',ph:'e.g. Ajit Agarwal family'}],
     [['Cab',r=>`<b>${esc(r.number)}</b><div class="note">${esc(r.kind)} · ${esc(r.seats)} seats</div>`],['Driver',r=>esc(r.driver)+(r.phone?`<div class="note">${esc(r.phone)}</div>`:'')],
-     ['Dates',r=>esc(r.dates||'All event days')],['Driver app link',r=>`<div class="row"><button class="sm" data-copy="${esc(r.id)}">Copy link</button>${r.phone?`<a href="${esc(wa(r.phone,'Namaste '+r.driver+'. Please open this link on your phone for wedding duty, tap START DUTY and keep it open: '+link(r)))}" target="_blank" rel="noopener">WhatsApp it</a>`:''}<a href="${esc(link(r))}" target="_blank" rel="noopener">Open</a></div>`]],
+     ['Dates',r=>esc(r.dates||'All event days')+(r.dedicated?`<div class="note">Dedicated: ${esc(r.dedicated)}</div>`:'')],['Driver app link',r=>`<div class="row"><button class="sm" data-copy="${esc(r.id)}">Copy link</button>${r.phone?`<a href="${esc(wa(r.phone,'Namaste '+r.driver+'. Please open this link on your phone for wedding duty, tap START DUTY and keep it open: '+link(r)))}" target="_blank" rel="noopener">WhatsApp it</a>`:''}<a href="${esc(link(r))}" target="_blank" rel="noopener">Open</a></div>`]],
     {noun:'cabs',head:'<p class="note">Each driver gets a private link. It opens the driver screen: live GPS sharing, their trips, and your instructions. No app install needed.</p>',
      prep:r=>{if(!r.token)r.token='d'+uid()},
      after:()=>document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const x=cab(b.dataset.copy);navigator.clipboard.writeText(link(x)).then(()=>toast('Link copied'),()=>toast(link(x)))})});

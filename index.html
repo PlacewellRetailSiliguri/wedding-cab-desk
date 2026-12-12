@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wedding cab desk</title>
 <meta name="theme-color" content="#13242e">
+<meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -489,6 +490,9 @@ async function startDriver(tok){
   setInterval(()=>{if(!document.hidden)load()},20000);
 }
 
+/* auto-update: reload when a newer version of this page is published */
+const BUILD='v3-2026-12-12';
+setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 const q=new URLSearchParams(location.search).get('cab');
 if(q)startDriver(q);else startAdmin();
 }

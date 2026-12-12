@@ -6,6 +6,12 @@
 <title>Wedding cab desk</title>
 <meta name="theme-color" content="#13242e">
 <meta http-equiv="Cache-Control" content="no-cache">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cab Desk">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -491,8 +497,19 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v3-2026-12-12';
+const BUILD='v4-2026-12-12';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
+/* installable app */
+let instEvt=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+function installUI(){const top=document.querySelector('header .top');if(!top||/[?&]cab=/.test(location.search)||standalone||top.querySelector('#inst'))return;
+  const b=document.createElement('button');b.id='inst';b.className='sm';b.textContent='Install app';b.style.cssText='background:#d6127e;border-color:#d6127e;color:#fff';
+  b.onclick=async()=>{if(instEvt){instEvt.prompt();await instEvt.userChoice;instEvt=null;b.remove()}else{const dl=$('#dlg');dl.innerHTML=isIOS?'<h3>Install on iPhone</h3><p>1. Open this link in <b>Safari</b>.<br>2. Tap the <b>Share</b> button (square with arrow).<br>3. Tap <b>Add to Home Screen</b>, then <b>Add</b>.</p><button id="dx">OK</button>':'<h3>Install the app</h3><p>In Chrome, tap the <b>⋮ menu</b> (top right) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p><button id="dx">OK</button>';dl.showModal();$('#dx').onclick=()=>dl.close()}};
+  top.appendChild(b)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;installUI()});
+new MutationObserver(installUI).observe(document.getElementById('app'),{childList:true});
 const q=new URLSearchParams(location.search).get('cab');
 if(q)startDriver(q);else startAdmin();
 }

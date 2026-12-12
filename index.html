@@ -84,6 +84,8 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 .bi{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}
 .pickbtn{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--mag);border-radius:12px;color:var(--mag);font-weight:800;font-size:17px;cursor:pointer;position:relative}
 .pickbtn input{position:absolute;opacity:0;width:1px;height:1px}
+
+.vend{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:#13242e;color:#fbfbf2;border-radius:14px;padding:12px 14px;margin-bottom:14px}.vbtn{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:10px;background:var(--mag);color:#fff!important;font-weight:800;text-decoration:none}.vbtn+.vbtn{background:#2fbf71;color:#04210f!important}
 #bfoot{position:sticky;bottom:-18px;background:var(--card);padding:10px 0;border-top:1px solid var(--line)}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:6px;align-items:end}.tg label{font-size:12px;gap:2px}.tg input,.tg select{min-height:38px;padding:4px 8px;font-size:15px}.tg .w2{grid-column:span 2}
 @media(max-width:600px){.bi{grid-template-columns:48px minmax(0,1fr)}.bi>img,.bi>div:first-child{width:48px!important;height:48px!important}}
@@ -277,6 +279,7 @@ function render(){
   if(mapObj&&tab!=='map'){mapObj.remove();mapObj=null}
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
   const P=plan();({plan:rPlan,guests:rGuests,map:rMap,tickets:rTickets,cabs:rCabs,places:rPlaces,settings:rSettings}[tab]||rPlan)(P);
+  const c=cfg();if((tab==='plan'||!tab)&&c.vendorPhone)$('#main').insertAdjacentHTML('afterbegin',`<div class="vend"><div><div class="note" style="color:inherit;opacity:.85">Cab coordinator – all taxi bookings & changes</div><b style="font-size:22px">${esc(c.vendorName||'Cab coordinator')}</b> <span>${esc(c.vendorPhone)}</span></div><div class="row"><a class="vbtn" href="tel:${esc(tel(c.vendorPhone).length===10?'+91'+tel(c.vendorPhone):tel(c.vendorPhone))}">📞 Call</a><a class="vbtn" href="${esc(wa(c.vendorPhone,'Hi '+(c.vendorName||'')+', regarding cabs for '+c.event+': '))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`);
   autoPublish(P);
 }
 function daysTable(P){return `<h2>Cabs needed per date</h2>
@@ -447,14 +450,52 @@ const gdocs=gid=>(S.docs||[]).filter(d=>d.guest_id===gid);
 const idCount=g=>gdocs(g.id).filter(d=>isId(d.kind)).length;
 const need=g=>Math.max(1,+g.pax||1);
 const firstPhone=p=>String(p||'').split(/[,/]/)[0].trim();
-let gq='',gf='all',gh='all';
+let gq='',gf='all',gh='all',rh='';
+const stays2=g=>[{h:g.hotel,r:g.room,a:g.checkin,b:g.checkout},{h:g.hotel2,r:g.room2,a:g.checkin2,b:g.checkout2}].filter(x=>x.h&&x.a&&x.b);
+function roomNights(){
+  const G=S.guests||[],B=cfg().blocks||{},occ={};
+  for(const g of G)for(const st of stays2(g)){let d=new Date(st.a+'T00:00');const e=new Date(st.b+'T00:00');while(d<e){const k=ymd(d);((occ[st.h]||(occ[st.h]={}))[k]||(occ[st.h][k]=new Set())).add(st.r?'r:'+String(st.r).replace(/\s*\(.*\)/,'').trim().toUpperCase():'p:'+g.id);d.setDate(d.getDate()+1)}}
+  const hotels=[...new Set([...Object.keys(B),...Object.keys(occ)])],nights=[...new Set(hotels.flatMap(h=>[...Object.keys(B[h]||{}),...Object.keys(occ[h]||{})]))].sort();
+  return {hotels,nights,cell:(h,n)=>({used:occ[h]?.[n]?.size||0,booked:B[h]?.[n]??null})};
+}
+function roomTable(){const R=roomNights();if(!R.nights.length)return '';
+  return `<h2>Rooms per night</h2><div class="scroll"><table><thead><tr><th>Hotel</th>${R.nights.map(n=>`<th>${esc(nice(n))}</th>`).join('')}</tr></thead><tbody>${R.hotels.map(h=>`<tr><td><b>${esc(pname(h)!=='—'?pname(h):h)}</b></td>${R.nights.map(n=>{const c=R.cell(h,n);if(c.booked==null)return `<td>${c.used?c.used+' allotted':'—'}</td>`;const v=c.booked-c.used;
+   return `<td><b>${c.booked}</b> booked<div class="note">${c.used} allotted</div>${v>0?`<div class="warn">${v} vacant / to allot</div>`:v<0?`<div class="warn">${-v} more than booked – check</div>`:'<div class="note">full ✓</div>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+function rRooming(){
+  const m=$('#main'),G=S.guests||[],hn=pname(rh)!=='—'?pname(rh).replace(/\s*\(.*\)/,''):rh;
+  const rows=[];for(const g of G){if(g.hotel===rh)rows.push({g,s:1,room:g.room,act:g.actual_room,ci:g.checked_in,a:g.checkin,b:g.checkout});if(g.hotel2===rh)rows.push({g,s:2,room:g.room2,act:g.actual_room2,ci:g.checked_in2,a:g.checkin2,b:g.checkout2})}
+  rows.sort((x,y)=>String(x.room||'zz').localeCompare(String(y.room||'zz'),undefined,{numeric:true})||String(x.a).localeCompare(String(y.a)));
+  const done=rows.filter(r=>r.ci).length,got=rows.filter(r=>r.act).length;
+  const sd=d=>d?nice(d):'—';
+  m.innerHTML=`<div class="row" style="justify-content:space-between"><button id="rback">← All guests</button><div class="row">${hotelBtns()}</div></div>
+  <h2>${esc(hn)} – rooming list</h2>
+  <div class="kpis"><div class="kpi"><b>${rows.length}</b>families / rooms</div><div class="kpi"><b>${got}</b>actual rooms given</div><div class="kpi ${done<rows.length?'':''}"><b>${done}</b>checked in</div></div>
+  <p class="note">Type the actual room number the hotel gives at check-in and tick <b>Checked in</b>. It saves straight away and every planner sees it.</p>
+  <div class="row" style="margin-bottom:10px"><button id="rcopy">Copy list for hotel desk / WhatsApp</button></div>
+  <table class="stack"><thead><tr><th>Guest</th><th>Stay</th><th>Tentative room</th><th>Actual room</th><th>Checked in</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td><b>${esc(r.g.name)}</b><div class="note">${need(r.g)} people${r.g.phone?' · '+esc(firstPhone(r.g.phone)):''}</div></td><td>${esc(sd(r.a))} → ${esc(sd(r.b))}</td><td>${esc(r.room||'—')}</td>
+   <td><input data-act="${i}" value="${esc(r.act||'')}" placeholder="e.g. 204" style="max-width:9em"></td>
+   <td><label style="flex-direction:row;display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" data-ci="${i}" ${r.ci?'checked':''} style="width:26px;min-height:26px"> ${r.ci?'Yes':'No'}</label></td></tr>`).join('')}
+  </tbody></table>`;
+  const save=async(r,patch)=>{const row={...r.g};if(r.s===1)Object.assign(row,patch.act!==undefined?{actual_room:patch.act}:{},patch.ci!==undefined?{checked_in:patch.ci}:{});else Object.assign(row,patch.act!==undefined?{actual_room2:patch.act}:{},patch.ci!==undefined?{checked_in2:patch.ci}:{});
+    try{await api.upsert('guests',row);await refresh();toast('Saved')}catch(e){toast(e.message)}};
+  m.querySelectorAll('[data-act]').forEach(el=>el.onchange=async()=>{await save(rows[+el.dataset.act],{act:el.value.trim()||null});rRooming()});
+  m.querySelectorAll('[data-ci]').forEach(el=>el.onchange=async()=>{await save(rows[+el.dataset.ci],{ci:el.checked});rRooming()});
+  $('#rback').onclick=()=>{rh='';rGuests()};wireHotelBtns();
+  $('#rcopy').onclick=()=>{const t=hn+' – rooming list ('+cfg().event+')\n'+rows.map(r=>`${r.act?'Room '+r.act:'Room '+(r.room||'TBA')+' (tentative)'} – ${r.g.name} – ${need(r.g)} pax – ${sd(r.a)} to ${sd(r.b)}${r.ci?' – checked in':''}`).join('\n');
+    navigator.clipboard.writeText(t).then(()=>toast('List copied – paste into WhatsApp'),()=>toast('Copy blocked'))};
+}
+const hotelBtns=()=>{const hs=[...new Set((S.guests||[]).flatMap(g=>[g.hotel,g.hotel2]).filter(Boolean))];return hs.map(h=>`<button class="${rh===h?'pri':''}" data-rh="${esc(h)}">${esc((pname(h)!=='—'?pname(h):h).replace(/\s*\(.*\)/,'').replace(/^The\s+/,'').replace(/\s+Hotel.*|,.*$/,''))} rooms</button>`).join('')};
+const wireHotelBtns=()=>document.querySelectorAll('[data-rh]').forEach(b=>b.onclick=()=>{rh=b.dataset.rh;rRooming()});
 function rGuests(){
+  if(rh)return rRooming();
   const m=$('#main'),G=S.guests||[];
   const missing=G.filter(g=>idCount(g)<need(g)),people=G.reduce((a,g)=>a+need(g),0),idsIn=G.reduce((a,g)=>a+Math.min(idCount(g),need(g)),0),tk=(S.docs||[]).filter(d=>d.kind==='ticket').length;
   const hotels=[...new Set(G.map(g=>g.hotel).filter(Boolean))];
-  const list=G.filter(g=>(gh==='all'||g.hotel===gh)&&(gf==='all'||(gf==='missing'?idCount(g)<need(g):gf==='done'?idCount(g)>=need(g):!gdocs(g.id).some(d=>d.kind==='ticket')))&&(!gq||(g.name+' '+g.phone+' '+g.room).toLowerCase().includes(gq.toLowerCase())));
-  m.innerHTML=`<div class="kpis"><div class="kpi"><b>${G.length}</b>rooms / parties · ${people} people</div><div class="kpi"><b>${idsIn}</b>IDs received</div><div class="kpi ${missing.length?'bad':''}"><b>${people-idsIn}</b>IDs missing · ${missing.length} parties</div><div class="kpi"><b>${tk}</b>tickets uploaded</div></div>
-  <div class="form"><label>Search<input id="gq" value="${esc(gq)}" placeholder="Name, phone or room"></label>
+  const list=G.filter(g=>(gh==='all'||g.hotel===gh||g.hotel2===gh)&&(gf==='all'||(gf==='missing'?idCount(g)<need(g):gf==='done'?idCount(g)>=need(g):!gdocs(g.id).some(d=>d.kind==='ticket')))&&(!gq||(g.name+' '+g.phone+' '+g.room).toLowerCase().includes(gq.toLowerCase())));
+  const nrooms=new Set(G.map(g=>g.hotel+'|'+(g.room?String(g.room).replace(/\s*\(.*\)/,'').trim().toUpperCase():g.id))).size;
+  m.innerHTML=`<div class="kpis"><div class="kpi"><b>${people}</b>guests · ${G.length} families / entries</div><div class="kpi"><b>${idsIn}</b>IDs received</div><div class="kpi ${missing.length?'bad':''}"><b>${people-idsIn}</b>IDs missing · ${missing.length} parties</div><div class="kpi"><b>${tk}</b>tickets uploaded</div></div><div class="row" style="margin-top:12px"><b style="align-self:center">Rooming lists:</b>${hotelBtns()}</div>${roomTable()}
+  <div class="form" style="margin-top:14px"><label>Search<input id="gq" value="${esc(gq)}" placeholder="Name, phone or room"></label>
    <label>Show<select id="gf">${[['all','Everyone'],['missing','ID missing'],['done','ID complete'],['noticket','No ticket uploaded']].map(([v,t])=>`<option value="${v}" ${gf===v?'selected':''}>${t}</option>`).join('')}</select></label>
    <label>Hotel<select id="gh"><option value="all">All hotels</option>${hotels.map(h=>`<option value="${esc(h)}" ${gh===h?'selected':''}>${esc(pname(h)!=='—'?pname(h):h)}</option>`).join('')}</select></label>
    <div class="row"><button class="pri" id="gbulk">Upload IDs (many at once)</button><button id="gadd">Add guest</button>${missing.length?'<button id="gcopy">Copy missing-ID list</button>':''}</div></div>
@@ -462,8 +503,8 @@ function rGuests(){
   <table class="stack"><thead><tr><th>Guest</th><th>Hotel · room</th><th>Stay</th><th>ID proof</th><th>Tickets</th><th></th></tr></thead><tbody>
   ${list.map(g=>{const ds=gdocs(g.id),ids=ds.filter(d=>isId(d.kind)),tks=ds.filter(d=>!isId(d.kind)),n=need(g),ok=ids.length>=n;
    return `<tr><td><b>${esc(g.name)}</b><div class="note">${esc(g.phone||'')}${n>1?' · '+n+' people':''}</div>${g.notes?`<div class="note">${esc(g.notes)}</div>`:''}</td>
-   <td>${esc(pname(g.hotel)!=='—'?pname(g.hotel):(g.hotel||'—'))}<div><b>${esc(g.room||'')}</b></div></td>
-   <td>${g.checkin?esc(nice(g.checkin)):'—'} → ${g.checkout?esc(nice(g.checkout)):'—'}</td>
+   <td>${esc(pname(g.hotel)!=='—'?pname(g.hotel):(g.hotel||'—'))}<div><b>${esc(g.room||'')}</b>${g.actual_room?` → room ${esc(g.actual_room)}`:''}${g.checked_in?' ✓':''}</div></td>
+   <td>${g.checkin?esc(nice(g.checkin)):'—'} → ${g.checkout?esc(nice(g.checkout)):'—'}${g.hotel2?`<div class="note">then ${esc(pname(g.hotel2)!=='—'?pname(g.hotel2):g.hotel2)}${g.room2?' '+esc(g.room2):''}: ${g.checkin2?esc(nice(g.checkin2)):'—'} → ${g.checkout2?esc(nice(g.checkout2)):'—'}</div>`:''}</td>
    <td><span class="st ${ok?'done':'onboard'}">${ok?'Complete':'Missing'} ${ids.length}/${n}</span><div class="row" style="margin-top:4px">${ids.map(d=>`<button class="sm" data-view="${esc(d.id)}">${esc(kname(d.kind))}</button>`).join('')}</div></td>
    <td><div class="row">${tks.map(d=>`<button class="sm" data-view="${esc(d.id)}">${esc(kname(d.kind))}</button>`).join('')||'<span class="note">—</span>'}</div></td>
    <td><div class="row"><button class="sm pri" data-up="${esc(g.id)}">Upload</button><button class="sm" data-ge="${esc(g.id)}">Edit</button>${!ok&&g.phone?`<a href="${esc(wa(firstPhone(g.phone),'Namaste '+g.name+'! For your stay'+(g.hotel?' at '+(pname(g.hotel)!=='—'?pname(g.hotel):g.hotel):'')+' for '+cfg().event+', please send a clear photo of your Aadhaar card (or Voter ID, or passport for international guests) for each person, on WhatsApp to this number. Thank you!'))}" target="_blank" rel="noopener">Ask on WhatsApp</a>`:''}</div></td></tr>`}).join('')}
@@ -471,7 +512,7 @@ function rGuests(){
   <p class="note">ID photos and tickets are stored privately in your database and open only after signing in. Large photos are shrunk before upload.</p>`;
   const rr=()=>{const pos=$('#gq').selectionStart;rGuests();const q=$('#gq');q.focus();q.setSelectionRange(pos,pos)};
   $('#gq').oninput=e=>{gq=e.target.value;rr()};$('#gf').onchange=e=>{gf=e.target.value;rGuests()};$('#gh').onchange=e=>{gh=e.target.value;rGuests()};
-  $('#gadd').onclick=()=>guestForm();$('#gbulk').onclick=bulkIds;
+  $('#gadd').onclick=()=>guestForm();wireHotelBtns();$('#gbulk').onclick=bulkIds;
   if($('#gcopy'))$('#gcopy').onclick=()=>{const t='ID missing – '+cfg().event+'\n'+missing.map(g=>`${g.name} (${g.room||'-'}) ${firstPhone(g.phone)} – ${idCount(g)}/${need(g)}`).join('\n');navigator.clipboard.writeText(t).then(()=>toast('List copied – paste into WhatsApp'),()=>toast('Copy blocked'))};
   m.querySelectorAll('[data-ge]').forEach(b=>b.onclick=()=>guestForm(G.find(g=>g.id===b.dataset.ge)));
   m.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>uploadBox(G.find(g=>g.id===b.dataset.up)));
@@ -486,12 +527,16 @@ function guestForm(g){
    <label>Hotel<select name="hotel">${stays.map(p=>`<option value="${esc(p.id)}" ${e.hotel===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
    <label>Room<input name="room" value="${esc(e.room||'')}"></label>
    <div class="row"><label style="flex:1">Check-in<input name="checkin" type="date" value="${esc(e.checkin||'')}"></label><label style="flex:1">Check-out<input name="checkout" type="date" value="${esc(e.checkout||'')}"></label></div>
+   <details ${e.hotel2?'open':''}><summary>Moves to another hotel</summary><div style="display:grid;gap:10px;margin-top:8px">
+   <label>Second hotel<select name="hotel2"><option value="">— none —</option>${stays.map(p=>`<option value="${esc(p.id)}" ${e.hotel2===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+   <label>Room there<input name="room2" value="${esc(e.room2||'')}"></label>
+   <div class="row"><label style="flex:1">From<input name="checkin2" type="date" value="${esc(e.checkin2||'')}"></label><label style="flex:1">Until<input name="checkout2" type="date" value="${esc(e.checkout2||'')}"></label></div></div></details>
    <label>Notes<input name="notes" value="${esc(e.notes||'')}"></label>
    <div class="row"><button class="pri">Save</button><button type="button" id="gx">Cancel</button>${g?'<button type="button" id="gdel">Delete guest</button>':''}</div></form>`;
   dl.showModal();$('#gx').onclick=()=>dl.close();
   if($('#gdel'))$('#gdel').onclick=()=>{dl.close();confirmBox('Delete '+g.name+' and their uploaded IDs?',async()=>{try{await api.del('guests',g.id);await refresh();render()}catch(err){toast(err.message)}})};
-  $('#gfm').onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(ev.target),row={id:e.id||uid(),grp:e.grp||'',created_at:e.created_at||new Date().toISOString()};
-    for(const k of ['name','phone','hotel','room','checkin','checkout','notes'])row[k]=fd.get(k)||null;row.pax=+fd.get('pax')||1;
+  $('#gfm').onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(ev.target),row={...e,id:e.id||uid(),grp:e.grp||'',created_at:e.created_at||new Date().toISOString()};
+    for(const k of ['name','phone','hotel','room','checkin','checkout','notes','hotel2','room2','checkin2','checkout2'])row[k]=fd.get(k)||null;row.pax=+fd.get('pax')||1;
     try{await api.upsert('guests',row);await refresh();dl.close();render();toast('Saved')}catch(err){toast(err.message)}};
 }
 function shrink(file){return new Promise((res,rej)=>{
@@ -706,7 +751,7 @@ async function viewDoc(id){
   }catch(err){dl.innerHTML=`<p>${esc(err.message)}</p><button id="dx">Close</button>`;$('#dx').onclick=()=>dl.close()}
 }
 function rSettings(){
-  const c=cfg(),F=[['event','Event name','text'],['desk','Travel desk phone (shown to drivers)','tel'],['speed','Average road speed, km/h','number'],['arrWait','Minutes after arrival before cab leaves (luggage)','number'],
+  const c=cfg(),F=[['event','Event name','text'],['vendorName','Cab coordinator name (shown on Cab plan)','text'],['vendorPhone','Cab coordinator phone','tel'],['desk','Travel desk phone (shown to drivers)','tel'],['speed','Average road speed, km/h','number'],['arrWait','Minutes after arrival before cab leaves (luggage)','number'],
     ['flightReport','Reach airport before flight, minutes','number'],['trainReport','Reach station before train, minutes','number'],['window','Share a cab if arrivals are within, minutes','number'],['defTravel','Drive time when a place has no position, minutes','number']];
   $('#main').innerHTML=`<h2>Planning rules</h2><form class="form" id="setf">${F.map(([k,l,t])=>`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k])}"></label>`).join('')}<div><button class="pri">Save</button></div></form>
   <h2>Data</h2><p class="note">${LIVE?'Live mode: everything is stored in your Supabase database and shared with drivers.':'Demo mode: data lives only in this browser. Driver links work only on this same device until the live database is connected.'}</p>
@@ -785,7 +830,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v7-2026-12-12';
+const BUILD='v8-2026-12-12';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

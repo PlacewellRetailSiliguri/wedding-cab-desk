@@ -279,7 +279,12 @@ function render(){
   if(mapObj&&tab!=='map'){mapObj.remove();mapObj=null}
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
   const P=plan();({plan:rPlan,guests:rGuests,map:rMap,tickets:rTickets,cabs:rCabs,places:rPlaces,settings:rSettings}[tab]||rPlan)(P);
-  const c=cfg();if((tab==='plan'||!tab)&&c.vendorPhone)$('#main').insertAdjacentHTML('afterbegin',`<div class="vend"><div><div class="note" style="color:inherit;opacity:.85">Cab coordinator – all taxi bookings & changes</div><b style="font-size:22px">${esc(c.vendorName||'Cab coordinator')}</b> <span>${esc(c.vendorPhone)}</span></div><div class="row"><a class="vbtn" href="tel:${esc(tel(c.vendorPhone).length===10?'+91'+tel(c.vendorPhone):tel(c.vendorPhone))}">📞 Call</a><a class="vbtn" href="${esc(wa(c.vendorPhone,'Hi '+(c.vendorName||'')+', regarding cabs for '+c.event+': '))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`);
+  const c=cfg();if(tab==='plan'||!tab){const telh=p=>{const t=tel(p);return 'tel:'+(t.length===10?'+91'+t:t)},odd=p=>tel(p).replace(/^\+?91/,'').length!==10;
+    const btns=(n,p)=>`<div class="row"><a class="vbtn" href="${esc(telh(p))}">📞 Call</a><a class="vbtn" href="${esc(wa(p,'Hi '+n+', regarding '+c.event+': '))}" target="_blank" rel="noopener">WhatsApp</a></div>`;
+    const team=String(c.team||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]&&x[2]);
+    let h='';if(c.vendorPhone)h+=`<div class="vend"><div><div class="note" style="color:inherit;opacity:.85">Cab coordinator – all taxi bookings & changes</div><b style="font-size:22px">${esc(c.vendorName||'Cab coordinator')}</b> <span>${esc(c.vendorPhone)}</span></div>${btns(c.vendorName||'',c.vendorPhone)}</div>`;
+    if(team.length)h+=`<div class="vend" style="background:var(--card);color:var(--ink);border:1px solid var(--line);display:grid;gap:8px"><div class="note">${esc(team[0][1]||'Team')} – support on the ground</div>${team.map(([n,r,p])=>`<div class="row" style="justify-content:space-between"><div><b style="font-size:19px">${esc(n)}</b> <span>${esc(p)}</span>${odd(p)?' <span class="warn">(number to confirm)</span>':''}</div>${btns(n,p)}</div>`).join('')}</div>`;
+    if(h)$('#main').insertAdjacentHTML('afterbegin',h)}
   autoPublish(P);
 }
 function daysTable(P){return `<h2>Cabs needed per date</h2>
@@ -751,9 +756,9 @@ async function viewDoc(id){
   }catch(err){dl.innerHTML=`<p>${esc(err.message)}</p><button id="dx">Close</button>`;$('#dx').onclick=()=>dl.close()}
 }
 function rSettings(){
-  const c=cfg(),F=[['event','Event name','text'],['vendorName','Cab coordinator name (shown on Cab plan)','text'],['vendorPhone','Cab coordinator phone','tel'],['desk','Travel desk phone (shown to drivers)','tel'],['speed','Average road speed, km/h','number'],['arrWait','Minutes after arrival before cab leaves (luggage)','number'],
+  const c=cfg(),F=[['event','Event name','text'],['vendorName','Cab coordinator name (shown on Cab plan)','text'],['vendorPhone','Cab coordinator phone','tel'],['team','Team contacts – one per line: Name | Team | Phone','textarea'],['desk','Travel desk phone (shown to drivers)','tel'],['speed','Average road speed, km/h','number'],['arrWait','Minutes after arrival before cab leaves (luggage)','number'],
     ['flightReport','Reach airport before flight, minutes','number'],['trainReport','Reach station before train, minutes','number'],['window','Share a cab if arrivals are within, minutes','number'],['defTravel','Drive time when a place has no position, minutes','number']];
-  $('#main').innerHTML=`<h2>Planning rules</h2><form class="form" id="setf">${F.map(([k,l,t])=>`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k])}"></label>`).join('')}<div><button class="pri">Save</button></div></form>
+  $('#main').innerHTML=`<h2>Planning rules</h2><form class="form" id="setf">${F.map(([k,l,t])=>t==='textarea'?`<label style="grid-column:1/-1">${l}<textarea name="${k}" style="min-height:80px">${esc(c[k]||'')}</textarea></label>`:`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k]??'')}"></label>`).join('')}<div><button class="pri">Save</button></div></form>
   <h2>Data</h2><p class="note">${LIVE?'Live mode: everything is stored in your Supabase database and shared with drivers.':'Demo mode: data lives only in this browser. Driver links work only on this same device until the live database is connected.'}</p>
   ${LIVE&&S.owner?`<h2>Team logins</h2><p class="note">Give each planner their own PIN. Uploads show who added them. Remove a PIN to cut access at once.</p><div id="staff" class="note">Loading…</div>
   <form class="form" id="stf" style="margin-top:10px"><label>Planner name<input id="stn" required placeholder="e.g. Rohit (travel desk)"></label><button class="pri">Create PIN</button></form>
@@ -830,7 +835,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v8-2026-12-12';
+const BUILD='v9-2026-12-12';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

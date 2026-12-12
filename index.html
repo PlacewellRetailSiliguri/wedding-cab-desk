@@ -80,6 +80,13 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:min(92vw,440px);backgr
 dialog::backdrop{background:#0008}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#13242e;color:#fbfbf2;padding:10px 16px;border-radius:10px;z-index:9999;display:none;max-width:90vw}
 textarea{min-height:120px}
+dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
+.bi{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.pickbtn{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--mag);border-radius:12px;color:var(--mag);font-weight:800;font-size:17px;cursor:pointer;position:relative}
+.pickbtn input{position:absolute;opacity:0;width:1px;height:1px}
+#bfoot{position:sticky;bottom:-18px;background:var(--card);padding:10px 0;border-top:1px solid var(--line)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:6px;align-items:end}.tg label{font-size:12px;gap:2px}.tg input,.tg select{min-height:38px;padding:4px 8px;font-size:15px}.tg .w2{grid-column:span 2}
+@media(max-width:600px){.bi{grid-template-columns:48px minmax(0,1fr)}.bi>img,.bi>div:first-child{width:48px!important;height:48px!important}}
 /* driver */
 .drv{max-width:560px;margin:auto;padding:16px}
 .big{width:100%;min-height:64px;font-size:20px;border-radius:14px}
@@ -402,11 +409,11 @@ function rTickets(){
     {k:'dir',l:'Type',o:['Arrival','Departure']},{k:'mode',l:'By',o:['Train','Flight']},{k:'ref',l:'Train / flight no.',ph:'12343 or 6E 6721'},
     {k:'station',l:'Station / airport',o:stations},{k:'stay',l:'Hotel / venue',o:stays},{k:'date',l:'Date',t:'date',req:1},{k:'time',l:'Arrival or departure time',t:'time',req:1},{k:'notes',l:'Notes'}],
     [['Guest',r=>`<b>${esc(r.guest)}</b><div class="note">${esc(r.pax)} pax ${r.phone?'· '+esc(r.phone):''}</div>`],['Type',r=>esc(r.dir+' · '+r.mode+' '+(r.ref||''))],
-     ['When',r=>esc(nice(r.date)+' '+r.time)],['Route',r=>esc(r.dir==='Departure'?pname(r.stay)+' → '+pname(r.station):pname(r.station)+' → '+pname(r.stay))]],
-    {noun:'tickets',head:'<p class="note">Enter each guest party’s train or flight once. Times are the scheduled arrival (for pickups) or departure (for drops). The plan updates instantly.</p>',
+     ['When',r=>esc(nice(r.date)+' '+(r.time||'time TBC'))],['Route',r=>esc(r.dir==='Departure'?pname(r.stay)+' → '+pname(r.station):pname(r.station)+' → '+pname(r.stay))],['File',r=>r.doc_id?`<button class="sm" data-view="${esc(r.doc_id)}">View ticket</button>`:'<span class="note">—</span>']],
+    {noun:'tickets',head:'<div class="row" style="margin-bottom:10px"><button class="pri" id="tkup">Upload tickets (PDF / screenshots)</button></div><p class="note">Upload ticket files above, or enter each guest party’s train or flight once. Times are the scheduled arrival (for pickups) or departure (for drops). The plan updates instantly.</p>',
      mid:`<details style="margin-top:12px"><summary>Bulk add: paste from Excel / Google Sheets</summary><p class="note">One ticket per line, columns in this order (comma or tab separated):<br>Guest, People, Phone, Arrival/Departure, Train/Flight, Number, Station name, Hotel name, Date (YYYY-MM-DD or DD-MM-YYYY), Time (HH:MM)</p>
        <textarea id="bulk" placeholder="Sharma family, 4, 98xxxxxxxx, Arrival, Train, 12343, NJP Railway Station, Guest hotel 1, 22-01-2027, 08:05"></textarea><button id="bulkbtn" style="margin-top:8px">Import lines</button><div id="bulkres" class="note"></div></details>`,
-     after:draw=>{$('#bulkbtn').onclick=async()=>{const lines=$('#bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean);let ok=0,bad=[];
+     after:draw=>{$('#tkup').onclick=bulkTickets;document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>viewDoc(b.dataset.view));$('#bulkbtn').onclick=async()=>{const lines=$('#bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean);let ok=0,bad=[];
        const find=n=>{n=(n||'').trim().toLowerCase();return S.places.find(p=>p.name.toLowerCase()===n)||S.places.find(p=>p.name.toLowerCase().startsWith(n)||n.startsWith(p.name.toLowerCase().split(' ')[0]))};
        for(const ln of lines){const c=ln.split(/\t|,/).map(s=>s.trim());if(c.length<10){bad.push(ln);continue}
          let[g,px,ph,dir,mode,ref,st,stay,date,time]=c;const m=date.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);if(m)date=m[3]+'-'+p2(m[2])+'-'+p2(m[1]);
@@ -450,7 +457,7 @@ function rGuests(){
   <div class="form"><label>Search<input id="gq" value="${esc(gq)}" placeholder="Name, phone or room"></label>
    <label>Show<select id="gf">${[['all','Everyone'],['missing','ID missing'],['done','ID complete'],['noticket','No ticket uploaded']].map(([v,t])=>`<option value="${v}" ${gf===v?'selected':''}>${t}</option>`).join('')}</select></label>
    <label>Hotel<select id="gh"><option value="all">All hotels</option>${hotels.map(h=>`<option value="${esc(h)}" ${gh===h?'selected':''}>${esc(pname(h)!=='—'?pname(h):h)}</option>`).join('')}</select></label>
-   <div class="row"><button class="pri" id="gadd">Add guest</button>${missing.length?'<button id="gcopy">Copy missing-ID list</button>':''}</div></div>
+   <div class="row"><button class="pri" id="gbulk">Upload IDs (many at once)</button><button id="gadd">Add guest</button>${missing.length?'<button id="gcopy">Copy missing-ID list</button>':''}</div></div>
   <h2>${list.length} shown</h2>
   <table class="stack"><thead><tr><th>Guest</th><th>Hotel · room</th><th>Stay</th><th>ID proof</th><th>Tickets</th><th></th></tr></thead><tbody>
   ${list.map(g=>{const ds=gdocs(g.id),ids=ds.filter(d=>isId(d.kind)),tks=ds.filter(d=>!isId(d.kind)),n=need(g),ok=ids.length>=n;
@@ -464,7 +471,7 @@ function rGuests(){
   <p class="note">ID photos and tickets are stored privately in your database and open only after signing in. Large photos are shrunk before upload.</p>`;
   const rr=()=>{const pos=$('#gq').selectionStart;rGuests();const q=$('#gq');q.focus();q.setSelectionRange(pos,pos)};
   $('#gq').oninput=e=>{gq=e.target.value;rr()};$('#gf').onchange=e=>{gf=e.target.value;rGuests()};$('#gh').onchange=e=>{gh=e.target.value;rGuests()};
-  $('#gadd').onclick=()=>guestForm();
+  $('#gadd').onclick=()=>guestForm();$('#gbulk').onclick=bulkIds;
   if($('#gcopy'))$('#gcopy').onclick=()=>{const t='ID missing – '+cfg().event+'\n'+missing.map(g=>`${g.name} (${g.room||'-'}) ${firstPhone(g.phone)} – ${idCount(g)}/${need(g)}`).join('\n');navigator.clipboard.writeText(t).then(()=>toast('List copied – paste into WhatsApp'),()=>toast('Copy blocked'))};
   m.querySelectorAll('[data-ge]').forEach(b=>b.onclick=()=>guestForm(G.find(g=>g.id===b.dataset.ge)));
   m.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>uploadBox(G.find(g=>g.id===b.dataset.up)));
@@ -508,8 +515,185 @@ function uploadBox(g){
   dl.onpaste=e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();send(fs)}};
   $('#upz').focus();
 }
+/* ===== Bulk upload from phone gallery: files are read on this device ===== */
+const CDN='https://cdn.jsdelivr.net/npm/';
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load reader'));document.head.appendChild(s)})}
+let ocrP=null,pdfP=null;
+function ocrWorker(){if(!ocrP)ocrP=(async()=>{if(!window.Tesseract)await loadScript(CDN+'tesseract.js@5.1.1/dist/tesseract.min.js');
+  return Tesseract.createWorker('eng',1,{workerPath:CDN+'tesseract.js@5.1.1/dist/worker.min.js',corePath:CDN+'tesseract.js-core@5.1.1',langPath:CDN+'@tesseract.js-data/eng/4.0.0'})})().catch(e=>{ocrP=null;throw e});return ocrP}
+function pdfLib(){if(!pdfP)pdfP=(async()=>{if(!window.pdfjsLib)await loadScript(CDN+'pdfjs-dist@3.11.174/build/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdfjs-dist@3.11.174/build/pdf.worker.min.js';return pdfjsLib})().catch(e=>{pdfP=null;throw e});return pdfP}
+const b64u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function ocrImage(src){const w=await ocrWorker();const r=await w.recognize(src);return r.data.text||''}
+async function readFileText(it){
+  if(it.mime==='application/pdf'){
+    const lib=await pdfLib();let doc;
+    try{doc=await lib.getDocument({data:b64u8(it.data)}).promise}catch(e){if(/password/i.test(e.name+e.message))return {text:'',locked:true};throw e}
+    let text='';for(let p=1;p<=Math.min(doc.numPages,3);p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();text+=tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n'}
+    if(text.replace(/\s/g,'').length<40){const pg=await doc.getPage(1),vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;text=await ocrImage(c)}
+    if(!it.thumb){try{const pg=await doc.getPage(1),vp=pg.getViewport({scale:.4}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;it.thumb=c.toDataURL('image/jpeg',.7)}catch(e){}}
+    return {text}}
+  return {text:await ocrImage('data:'+it.mime+';base64,'+it.data)}
+}
+/* name matching against the guest register */
+const STOP=new Set(['and','ji','di','bhua','with','the','mr','mrs','ms','miss','smt','shri','sri','devi','kumar','kumari','family']);
+const toks=s=>String(s||'').toLowerCase().split(/[^a-z]+/).filter(w=>w.length>=3&&!STOP.has(w));
+const near=(a,b)=>{if(a===b)return true;if(Math.abs(a.length-b.length)>1||a.length<5)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1};
+function matchGuest(text){
+  const G=S.guests||[],W=[...new Set(toks(text))];if(!W.length||!G.length)return null;
+  const df={};for(const g of G)for(const t of new Set(toks(g.name)))df[t]=(df[t]||0)+1;
+  const sc=G.map(g=>{let s=0,hit=[];for(const t of new Set(toks(g.name)))if(W.some(w=>near(w,t))){s+=1/df[t];hit.push(t)}return {g,s,hit}}).sort((a,b)=>b.s-a.s);
+  if(!sc[0].s)return null;return {id:sc[0].g.id,sure:sc[0].s>=0.5&&(!sc[1]||sc[0].s>sc[1].s),hit:sc[0].hit}
+}
+const idText=t=>String(t||'').split('\n').filter(l=>!/father|husband|mother|relation|guardian|\b[SDWC]\s*\/\s*O\b|address|pita|pati/i.test(l)).join('\n');
+function idKind(t){if(/passport|republic\s+of\s+india|P<IND/i.test(t))return 'passport';if(/election|elector|\bEPIC\b|voter/i.test(t))return 'voter';return 'aadhaar'}
+/* ticket reading */
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function findDates(t){const out=[],add=(i,d,m,y)=>{y=y?+y:0;if(y&&y<100)y+=2000;if(!y)y=m===1?2027:2026;if(m>=1&&m<=12&&d>=1&&d<=31)out.push({i,v:y+'-'+p2(m)+'-'+p2(d)})};let m;
+  const r1=/\b(\d{1,2})(?:st|nd|rd|th)?[\s\-\/.,]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\/.,']*(\d{4}|\d{2}(?!\d|:))?/gi;while(m=r1.exec(t))add(m.index,+m[1],MON[m[2].toLowerCase()],m[3]);
+  const r2=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/gi;while(m=r2.exec(t))add(m.index,+m[2],MON[m[1].toLowerCase()],m[3]);
+  const r3=/\b(\d{1,2})[\-\/.](\d{1,2})[\-\/.](\d{4})\b/g;while(m=r3.exec(t))add(m.index,+m[1],+m[2],m[3]);
+  const r4=/\b(\d{4})-(\d{2})-(\d{2})\b/g;while(m=r4.exec(t))add(m.index,+m[3],+m[2],m[1]);
+  const inWin=out.filter(x=>x.v>='2026-12-01'&&x.v<='2027-01-31');return inWin.length?inWin:out}
+function findTimes(t){const out=[];let m;const r=/(?<![\d:.])([01]?\d|2[0-3])[:.]([0-5]\d)(?![\d:.])\s*(am|pm|hrs)?/gi;while(m=r.exec(t)){let h=+m[1];const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;out.push({i:m.index,v:p2(h)+':'+m[2]})}return out}
+const LOCRX={ixb:/\bIXB\b|bagdogra/gi,njp:/\bNJP\b|new\s*jalpaiguri/gi,sgj:/\bSGUJ\b|\bSGJ\b|siliguri\s*j/gi};
+function localPlace(key){return S.places.find(p=>p.id===key)||S.places.find(p=>p.kind==='station'&&LOCRX[key]&&new RegExp(LOCRX[key].source,'i').test(p.name))}
+function parseTicket(t){
+  const r={mode:'',ref:'',station:'',dir:'Arrival',date:'',time:'',pax:1,names:[],pnr:''};
+  const fl=t.match(/\b(6E|AI|IX|QP|SG|UK|I5|G8|S5)\s*[-‐ ]?\s*(\d{2,4})\b/);
+  const isTrain=/irctc|train\s*(no|name|number)|berth|coach|electronic reservation|\bERS\b/i.test(t);
+  if(isTrain){r.mode='Train';const tn=t.match(/train\s*(?:no\.?|number|name)?[^0-9]{0,40}?(\d{5})\b/i)||t.match(/\b(\d{5})\s*[\/\-]?\s*[A-Z][A-Z ]{3,}(EXP|MAIL|SF|EXPRESS|RAJDHANI|SHATABDI|JAN|VANDE)/);if(tn)r.ref=tn[1]}
+  else if(fl||/flight|airline|indigo|air india|akasa|spicejet|boarding/i.test(t)){r.mode='Flight';if(fl)r.ref=fl[1]+' '+fl[2]}
+  const pn=t.match(/PNR[^A-Z0-9]{0,20}([A-Z0-9]{6,10})\b/i);if(pn)r.pnr=pn[1].toUpperCase();
+  const locs=[];for(const k of Object.keys(LOCRX)){let m;const rx=new RegExp(LOCRX[k].source,'gi');while(m=rx.exec(t))locs.push({i:m.index,k})}
+  locs.sort((a,b)=>a.i-b.i);
+  if(locs.length){const cnt={};locs.forEach(l=>cnt[l.k]=(cnt[l.k]||0)+1);const k=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];const p=localPlace(k);if(p)r.station=p.id;if(!r.mode)r.mode=k==='ixb'?'Flight':'Train'}
+  // direction
+  const arrow=t.match(/\b([A-Z]{3,4})\b\s*(?:→|->|➝|✈|–|—|-|to)\s*\b([A-Z]{3,4})\b/);
+  const isLoc=c=>Object.values(LOCRX).some(rx=>new RegExp(rx.source,'i').test(c));
+  const ft=t.match(/\bfrom\b\s*:?\s*([^\n]{2,40}?)\s+\bto\b\s*:?\s*([^\n]{2,40})/i);
+  const other=locs.length?[...t.matchAll(/[A-Z][A-Z .]{2,}\s\((?!SL\)|CC\)|EC\)|GN\)|FC\)|ERS\))([A-Z]{2,5})\)|\b(CCU|DEL|BOM|BLR|MAA|HYD|AMD|JAI|GAU|PNQ|COK|LKO|PAT|IXR|BBI|GOI|IDR|NAG|VNS|IXC|ATQ|HWH|SDAH|KOAA|NDLS|JP|GHY|DLI|CSMT|MAS|SBC)\b/g)].filter(m=>!isLoc(m[1]||m[2]||'')):[];
+  if(arrow&&(isLoc(arrow[1])||isLoc(arrow[2])))r.dir=isLoc(arrow[2])?'Arrival':'Departure';
+  else if(other.length)r.dir=other[0].index<locs[0].i?'Arrival':'Departure';
+  else if(ft&&(isLoc(ft[1])||isLoc(ft[2])))r.dir=isLoc(ft[2])&&!isLoc(ft[1])?'Arrival':'Departure';
+  // date & time near the local station (or explicit dep/arr labels)
+  const want=r.dir==='Arrival'?/arr(?:ival|\.|ives)?\b/i:/dep(?:arture|\.|arts)?\b/i;
+  const D=findDates(t),T=findTimes(t);
+  const lab=[...t.matchAll(new RegExp(want.source,'gi'))].map(m=>m.index);
+  const anchors=lab.length&&T.some(x=>lab.some(a=>x.i>a&&x.i-a<60))?lab:locs.map(l=>l.i);
+  const pick=(arr,anc)=>arr.length?arr.map(x=>({x,d:anc.length?Math.min(...anc.map(a=>Math.abs(x.i-a))):x.i})).sort((a,b)=>a.d-b.d)[0].x:null;
+  const tm=pick(T,anchors);if(tm)r.time=tm.v;
+  const dt=pick(D,tm?[tm.i]:anchors);if(dt)r.date=dt.v;
+  // passengers
+  const pas=new Set();let m;const rp=/\b(MR|MRS|MS|MISS|MSTR|MASTER|Mr|Mrs|Ms|Miss|Mstr|Master)\.?\s+([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){0,2})/g;while(m=rp.exec(t))pas.add(m[2].replace(/\s+/g,' ').trim());
+  const ri=/^\s*\d{1,2}\.?\s+([A-Z][A-Z .]{2,40}?)\s+(\d{1,3})\s+(M|F|MALE|FEMALE)\b/gim;while(m=ri.exec(t))pas.add(m[1].replace(/\s+/g,' ').trim());
+  r.names=[...pas];const ad=t.match(/(\d+)\s*adult/i);r.pax=Math.max(1,r.names.length,ad?+ad[1]:0);
+  return r;
+}
+const tcase=s=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+/* shared picker */
+function bulkShell(title,help,kindIds){
+  const dl=$('#dlg');dl.classList.add('wide');
+  dl.innerHTML=`<div style="display:grid;gap:10px"><div class="row" style="justify-content:space-between"><h3>${title}</h3><button id="bx">Close</button></div>
+   <p class="note" style="margin:0">${help}</p>
+   <label class="pickbtn">＋ Choose from gallery / files<input id="bf" type="file" accept="image/*,application/pdf" multiple></label>
+   <div id="bl" style="display:grid;gap:10px"></div>
+   <div class="row" id="bfoot" hidden><button class="pri" id="bs">Save all</button><span id="bst" class="note"></span></div></div>`;
+  dl.showModal();dl.onclose=()=>{dl.classList.remove('wide');dl.onclose=null};
+  $('#bx').onclick=()=>{dl.close();render()};
+}
+async function takeFiles(files,items,draw,after,done){
+  for(const f of files){const it={key:uid(),fname:f.name||'image.jpg',status:'Preparing…',touched:false};items.push(it);draw();
+    try{if(f.size>15e6)throw new Error('over 15 MB');const s2=await shrink(f);if(s2.data.length>7.9e6)throw new Error('too large');it.mime=s2.mime;it.data=s2.data;if(s2.mime.startsWith('image/'))it.thumb='data:'+s2.mime+';base64,'+s2.data;it.status='Waiting to read…'}
+    catch(e){it.status='Cannot use this file: '+e.message;it.bad=true}draw()}
+  for(const it of items){if(it.bad||it.read||!it.data)continue;it.read=true;it.status='Reading…';draw();
+    try{const r=await readFileText(it);it.text=r.text;it.locked=r.locked}catch(e){it.text='';it.unread=true}
+    try{await after(it)}catch(e){it.status='Error: '+e.message}draw()}
+  done&&await done()
+}
+const guestOpts=sel=>`<option value="">— choose guest —</option>`+[...(S.guests||[])].sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<option value="${esc(g.id)}" ${sel===g.id?'selected':''}>${esc(g.name)}${g.room?' · '+esc(g.room):''}</option>`).join('');
+const thumbHtml=it=>it.thumb?`<img src="${it.thumb}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">`:`<div style="width:72px;height:72px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-weight:800">${it.mime==='application/pdf'?'PDF':'…'}</div>`;
+
+function bulkIds(){
+  const items=[];
+  bulkShell('Upload IDs','Select all the ID photos at once, 20–25 is fine (save them from WhatsApp to your gallery first). The app reads each card on this phone and <b>attaches it to the right guest automatically</b>. Only the ones it cannot read or match are left for you to pick the guest. Keep this screen open until it finishes.');
+  const draw=()=>{const L=$('#bl');if(!L)return;
+    L.innerHTML=items.map((it,n)=>`<div class="bi" data-k="${it.key}">${thumbHtml(it)}<div style="display:grid;gap:6px">
+      <div class="note">${esc(it.fname)} · <span class="${/Saved/.test(it.status)?'':/Not sure|choose|Cannot|Could not|locked/i.test(it.status)?'warn':''}">${esc(it.status)}</span></div>
+      ${it.bad?'':`<div class="row"><select data-g="${n}" style="flex:2 1 220px" ${it.saved?'disabled':''}>${guestOpts(it.gid)}</select><select data-kd="${n}" style="flex:1 1 120px" ${it.saved?'disabled':''}>${IDK.filter(x=>isId(x[0])||x[0]==='other').map(([k,t])=>`<option value="${k}" ${(it.kind||'aadhaar')===k?'selected':''}>${t}</option>`).join('')}</select>${it.saved?`<button class="sm" data-undo="${n}">Wrong guest? Change</button>`:`<button class="sm" data-rm="${n}" aria-label="Remove">✕</button>`}</div>`}</div></div>`).join('');
+    L.querySelectorAll('[data-undo]').forEach(b=>b.onclick=async()=>{const it=items[+b.dataset.undo];try{await api.del('guest_docs',it.docId);it.saved=false;it.touched=true;it.gid='';it.status='Removed – choose the right guest';await refresh();draw()}catch(e){toast(e.message)}});
+    L.querySelectorAll('[data-g]').forEach(s=>s.onchange=()=>{const it=items[+s.dataset.g];it.gid=s.value;it.touched=true;it.status=s.value?'Guest chosen':'Choose guest';foot()});
+    L.querySelectorAll('[data-kd]').forEach(s=>s.onchange=()=>{const it=items[+s.dataset.kd];it.kind=s.value;it.ktouched=true});
+    L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.rm,1);draw()});foot()};
+  const foot=()=>{const f=$('#bfoot');if(!f)return;const todo=items.filter(i=>!i.saved&&!i.bad),busy=items.some(i=>/Reading|Waiting|Preparing|Saving/.test(i.status));f.hidden=!items.length;const ready=todo.filter(i=>i.gid).length,auto=items.filter(i=>i.saved).length;
+    $('#bs').textContent=`Save ${ready} ID${ready===1?'':'s'}`;$('#bs').disabled=!ready;$('#bs').hidden=!ready;$('#bst').innerHTML=`<b>${auto}</b> attached ✓`+(todo.length?` · <b class="warn">${todo.length-ready} need you to pick the guest</b>`:'')+(busy?' · still reading…':'')};
+  const saveOne=async it=>{it.status='Saving…';draw();const id=uid();await api.docAdd({id,guest_id:it.gid,kind:it.kind||'aadhaar',mime:it.mime,fname:it.fname,data:it.data});it.docId=id;it.saved=true};
+  const after=async it=>{if(it.locked){it.status='Locked PDF (e-Aadhaar) – choose the guest';return}
+    if(it.unread){it.status='Could not read – choose the guest';return}
+    if(!it.ktouched)it.kind=idKind(it.text);if(it.touched){it.status='Read ✓';return}
+    const m=matchGuest(idText(it.text));
+    if(m&&m.sure){it.gid=m.id;try{await saveOne(it);it.status='Attached automatically ✓ ('+m.hit.join(', ')+')'}catch(e){it.status='Save failed – tap Save: '+e.message}}
+    else if(m){it.gid=m.id;it.status='Not sure ('+m.hit.join(', ')+') – check the guest, then Save'}else it.status='Name not found – choose the guest'};
+  const done=async()=>{await refresh();const a=items.filter(i=>i.saved).length,l=items.filter(i=>!i.saved&&!i.bad).length;toast(a+' attached automatically'+(l?', '+l+' need you':''));draw()};
+  $('#bf').onchange=e=>{takeFiles([...e.target.files],items,draw,after,done);e.target.value=''};
+  $('#dlg').onpaste=e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();takeFiles(fs,items,draw,after,done)}};
+  $('#bs').onclick=async()=>{$('#bs').disabled=true;let ok=0,bad=0;
+    for(const it of items){if(it.saved||it.bad||!it.gid)continue;
+      try{await saveOne(it);it.status='Saved ✓ '+((S.guests||[]).find(g=>g.id===it.gid)?.name||'');ok++}catch(e){it.status='Save failed: '+e.message;bad++}draw()}
+    await refresh();toast(ok+' ID'+(ok===1?'':'s')+' saved'+(bad?', '+bad+' failed':''));draw()};
+  draw();
+}
+
+function bulkTickets(){
+  const items=[],stA=stations(),stB=stays();
+  const topHotel=(()=>{const c={};(S.guests||[]).forEach(g=>g.hotel&&(c[g.hotel]=(c[g.hotel]||0)+1));return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||stB[0]?.[0]||''})();
+  bulkShell('Upload tickets','Select all the ticket PDFs and screenshots at once. The app reads train/flight number, date, time and station on this phone. Check each card, fix anything wrong, then tap <b>Save all</b>.');
+  const opt=(list,v)=>`<option value="">— choose —</option>`+list.map(([k,t])=>`<option value="${esc(k)}" ${v===k?'selected':''}>${esc(t)}</option>`).join('');
+  const F=(n,k,l,inner)=>`<label class="${k==='guest'||k==='gid'?'w2':''}">${l}${inner}</label>`;
+  const draw=()=>{const L=$('#bl');if(!L)return;
+    L.innerHTML=items.map((it,n)=>{const v=it.v||{};const dis=it.saved?'disabled':'';return `<div class="bi" data-k="${it.key}">${thumbHtml(it)}<div style="display:grid;gap:6px">
+      <div class="note">${esc(it.fname)} · <span class="${/Saved/.test(it.status)?'':/check|Cannot|Could not|need|locked|Missing/i.test(it.status)?'warn':''}">${esc(it.status)}</span>${it.dupe?` · <b>updates existing ticket</b>`:''}</div>
+      ${it.bad||!it.v?'':`<div class="tg">
+        ${F(n,'guest','Guest / family',`<input data-f="${n}:guest" value="${esc(v.guest||'')}" ${dis}>`)}
+        ${F(n,'gid','Link to guest (optional)',`<select data-f="${n}:guest_id" ${dis}>${guestOpts(v.guest_id)}</select>`)}
+        ${F(n,'pax','People',`<input data-f="${n}:pax" type="number" min="1" value="${esc(v.pax||1)}" ${dis}>`)}
+        ${F(n,'dir','Type',`<select data-f="${n}:dir" ${dis}>${['Arrival','Departure'].map(x=>`<option ${v.dir===x?'selected':''}>${x}</option>`).join('')}</select>`)}
+        ${F(n,'mode','By',`<select data-f="${n}:mode" ${dis}>${['Train','Flight'].map(x=>`<option ${v.mode===x?'selected':''}>${x}</option>`).join('')}</select>`)}
+        ${F(n,'ref','Train / flight no.',`<input data-f="${n}:ref" value="${esc(v.ref||'')}" ${dis}>`)}
+        ${F(n,'station','Station / airport',`<select data-f="${n}:station" ${dis}>${opt(stA,v.station)}</select>`)}
+        ${F(n,'stay','Hotel',`<select data-f="${n}:stay" ${dis}>${opt(stB,v.stay)}</select>`)}
+        ${F(n,'date','Date',`<input data-f="${n}:date" type="date" value="${esc(v.date||'')}" ${dis}>`)}
+        ${F(n,'time',v.dir==='Departure'?'Departure time':'Arrival time',`<input data-f="${n}:time" type="time" value="${esc(v.time||'')}" ${dis}>`)}
+        ${F(n,'notes','Notes / PNR',`<input data-f="${n}:notes" value="${esc(v.notes||'')}" ${dis}>`)}
+        ${it.saved?'':`<button class="sm" data-rm="${n}" aria-label="Remove">✕</button>`}</div>`}</div></div>`}).join('');
+    L.querySelectorAll('[data-f]').forEach(el=>{el.onchange=()=>{const[n,k]=el.dataset.f.split(':');const it=items[+n];it.v[k]=k==='pax'?(+el.value||1):el.value;
+      if(k==='guest_id'&&el.value){const g=S.guests.find(x=>x.id===el.value);if(g){if(!it.v.guest)it.v.guest=g.name;if(g.hotel)it.v.stay=g.hotel}}
+      if(k==='dir'||k==='guest_id'){status(it);draw()}else{status(it);foot()}}});
+    L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.rm,1);draw()});foot()};
+  const status=it=>{const v=it.v,miss=[];if(!v.date)miss.push('date');if(!v.station)miss.push('station');if(!v.stay)miss.push('hotel');if(!v.guest)miss.push('guest name');
+    it.ok=!miss.length;if(!it.saved)it.status=miss.length?'Missing: '+miss.join(', '):(v.time?'Ready – please check':'Ready (no time – will not be in cab plan until added)')};
+  const foot=()=>{const f=$('#bfoot');if(!f)return;const todo=items.filter(i=>!i.saved&&!i.bad&&i.v);f.hidden=!items.length;const ready=todo.filter(i=>i.ok).length;
+    $('#bs').textContent=`Save ${ready} ticket${ready===1?'':'s'}`;$('#bs').disabled=!ready;$('#bst').textContent=todo.length-ready?(todo.length-ready)+' need details':''};
+  const after=it=>{const p=it.locked?{mode:'',ref:'',station:'',dir:'Arrival',date:'',time:'',pax:1,names:[],pnr:''}:parseTicket(it.text||'');
+    const m=matchGuest((p.names.join(' ')||'')+' '+(it.text||'').slice(0,4000)),g=m&&(S.guests||[]).find(x=>x.id===m.id);
+    const refd=String(p.ref).replace(/\D/g,'');
+    const ex=refd&&p.date&&(S.travels||[]).find(x=>x.date===p.date&&String(x.ref||'').replace(/\D/g,'').startsWith(refd)&&x.dir===p.dir);
+    const guess={guest:p.names.length?tcase(p.names[0])+(p.names.length>1?' +'+(p.names.length-1):''):(g?g.name:''),guest_id:m&&m.sure?m.id:'',pax:p.pax,dir:p.dir,mode:p.mode||'Train',ref:p.ref,station:p.station,stay:(g&&g.hotel)||topHotel,date:p.date,time:p.time,notes:p.pnr?'PNR '+p.pnr:''};
+    if(ex){it.dupe=true;it.v={...ex,...Object.fromEntries(Object.entries(guess).filter(([k,x])=>x&&!['guest','stay','notes'].includes(k))),notes:ex.notes||guess.notes}}else it.v={id:uid(),...guess};
+    status(it);if(it.locked)it.status='Locked PDF – please fill in by hand'};
+  const take=fs=>takeFiles(fs,items,draw,it=>{after(it)});
+  $('#bf').onchange=e=>{take([...e.target.files]);e.target.value=''};
+  $('#dlg').onpaste=e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();take(fs)}};
+  $('#bs').onclick=async()=>{$('#bs').disabled=true;let ok=0,bad=0;
+    for(const it of items){if(it.saved||it.bad||!it.ok)continue;it.status='Saving…';draw();
+      try{const v=it.v,docId=uid();await api.docAdd({id:docId,guest_id:v.guest_id||v.id,kind:'ticket',mime:it.mime,fname:it.fname,data:it.data});
+        const row={...v,doc_id:docId,pax:+v.pax||1,guest_id:v.guest_id||null,time:v.time||null};await api.upsert('travels',row);it.saved=true;it.status='Saved ✓';ok++}
+      catch(e){it.status='Save failed: '+e.message;bad++}draw()}
+    await refresh();toast(ok+' ticket'+(ok===1?'':'s')+' saved'+(bad?', '+bad+' failed':''));draw()};
+  draw();
+}
+
 async function viewDoc(id){
-  const meta=(S.docs||[]).find(d=>d.id===id),dl=$('#dlg'),g=(S.guests||[]).find(x=>x.id===meta?.guest_id);
+  const meta=(S.docs||[]).find(d=>d.id===id),dl=$('#dlg'),g=(S.guests||[]).find(x=>x.id===meta?.guest_id)||((t=>t&&{name:t.guest})((S.travels||[]).find(x=>x.id===meta?.guest_id||x.doc_id===id)));
   dl.innerHTML='<p>Opening…</p>';dl.showModal();
   try{const d=await api.docGet(id);const bin=atob(d.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     const url=URL.createObjectURL(new Blob([u8],{type:d.mime}));
@@ -601,7 +785,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v6-2026-12-12';
+const BUILD='v7-2026-12-12';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

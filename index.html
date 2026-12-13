@@ -84,6 +84,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 .bi{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}
 .pickbtn{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--mag);border-radius:12px;color:var(--mag);font-weight:800;font-size:17px;cursor:pointer;position:relative}
 .pickbtn input{position:absolute;opacity:0;width:1px;height:1px}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pickrow .pickbtn{font-size:16px;text-align:center;padding:6px}
 
 .vend{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:#13242e;color:#fbfbf2;border-radius:14px;padding:12px 14px;margin-bottom:14px}.vbtn{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:10px;background:var(--mag);color:#fff!important;font-weight:800;text-decoration:none}.vbtn+.vbtn{background:#2fbf71;color:#04210f!important}
 #bfoot{position:sticky;bottom:-18px;background:var(--card);padding:10px 0;border-top:1px solid var(--line)}
@@ -452,7 +453,7 @@ const IDK=[['aadhaar','Aadhaar'],['voter','Voter ID'],['passport','Passport'],['
 const kname=k=>(IDK.find(x=>x[0]===k)||[k,k])[1];
 const isId=k=>k==='aadhaar'||k==='voter'||k==='passport';
 const gdocs=gid=>(S.docs||[]).filter(d=>d.guest_id===gid);
-const idCount=g=>gdocs(g.id).filter(d=>isId(d.kind)).length;
+const idCount=g=>new Set(gdocs(g.id).filter(d=>isId(d.kind)).map(d=>d.fname+'|'+d.size)).size;
 const need=g=>Math.max(1,+g.pax||1);
 const firstPhone=p=>String(p||'').split(/[,/]/)[0].trim();
 let gq='',gf='all',gh='all',rh='';
@@ -553,7 +554,7 @@ function uploadBox(g){
   const dl=$('#dlg');
   dl.innerHTML=`<div style="display:grid;gap:10px"><h3>Upload for ${esc(g.name)}</h3>
    <label>What is it<select id="uk">${IDK.map(([k,t])=>`<option value="${k}" ${k===(idCount(g)<need(g)?'aadhaar':'ticket')?'selected':''}>${t}</option>`).join('')}</select></label>
-   <label>Photo or PDF (you can pick several)<input id="uf" type="file" accept="image/*,application/pdf" multiple></label>
+   <div class="pickrow"><label class="pickbtn">📷 Photos / gallery<input class="ufin" type="file" accept="image/*" multiple></label><label class="pickbtn">📄 PDF / Files<input class="ufin" type="file" accept="application/pdf,image/*,.pdf" multiple></label></div>
    <div id="upz" tabindex="0" style="border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center" class="note">Or copy an image in WhatsApp Web and press Ctrl+V / Cmd+V here</div>
    <div id="ust" class="note"></div><div class="row"><button id="ux">Close</button></div></div>`;
   dl.showModal();$('#ux').onclick=()=>{dl.close();render()};
@@ -561,7 +562,7 @@ function uploadBox(g){
     try{if(f.size>12e6)throw new Error('File is over 12 MB');const s2=await shrink(f);if(s2.data.length>7.9e6)throw new Error('File too large after shrinking');
       await api.docAdd({id:uid(),guest_id:g.id,kind:$('#uk').value,mime:s2.mime,fname:f.name||'pasted.jpg',data:s2.data});ok++}catch(err){st.textContent='Failed: '+err.message;return}}
     await refresh();st.textContent=ok+' file'+(ok>1?'s':'')+' uploaded ✓ You can upload more or close.'};
-  $('#uf').onchange=e=>send([...e.target.files]);
+  document.querySelectorAll('.ufin').forEach(i=>i.onchange=e=>{send([...e.target.files]);e.target.value=''});
   dl.onpaste=e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();send(fs)}};
   $('#upz').focus();
 }
@@ -613,7 +614,7 @@ function parseTicket(t){
   const isTrain=/irctc|train\s*(no|name|number)|berth|coach|electronic reservation|\bERS\b/i.test(t);
   if(isTrain){r.mode='Train';const tn=t.match(/train\s*(?:no\.?|number|name)?[^0-9]{0,40}?(\d{5})\b/i)||t.match(/\b(\d{5})\s*[\/\-]?\s*[A-Z][A-Z ]{3,}(EXP|MAIL|SF|EXPRESS|RAJDHANI|SHATABDI|JAN|VANDE)/);if(tn)r.ref=tn[1]}
   else if(fl||/flight|airline|indigo|air india|akasa|spicejet|boarding/i.test(t)){r.mode='Flight';if(fl)r.ref=fl[1]+' '+fl[2]}
-  const pn=t.match(/PNR[^A-Z0-9]{0,20}([A-Z0-9]{6,10})\b/i);if(pn)r.pnr=pn[1].toUpperCase();
+  const pn=t.match(/PNR[^A-Z0-9]{0,20}([A-Z0-9]{6,10})\b/i)||t.match(/booking\s*ref(?:erence)?\.?[^A-Z0-9]{0,10}([A-Z0-9]{6})\b/i);if(pn)r.pnr=pn[1].toUpperCase();
   const locs=[];for(const k of Object.keys(LOCRX)){let m;const rx=new RegExp(LOCRX[k].source,'gi');while(m=rx.exec(t))locs.push({i:m.index,k})}
   locs.sort((a,b)=>a.i-b.i);
   if(locs.length){const cnt={};locs.forEach(l=>cnt[l.k]=(cnt[l.k]||0)+1);const k=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];const p=localPlace(k);if(p)r.station=p.id;if(!r.mode)r.mode=k==='ixb'?'Flight':'Train'}
@@ -631,11 +632,14 @@ function parseTicket(t){
   const lab=[...t.matchAll(new RegExp(want.source,'gi'))].map(m=>m.index);
   const anchors=lab.length&&T.some(x=>lab.some(a=>x.i>a&&x.i-a<60))?lab:locs.map(l=>l.i);
   const pick=(arr,anc)=>arr.length?arr.map(x=>({x,d:anc.length?Math.min(...anc.map(a=>Math.abs(x.i-a))):x.i})).sort((a,b)=>a.d-b.d)[0].x:null;
-  const tm=pick(T,anchors);if(tm)r.time=tm.v;
+  let tm=pick(T,anchors);
+  {const di=t.search(/\bdep(?:arture|arts)?\b/i),ai=t.search(/\barr(?:ival|ives)?\b/i);if(di>=0&&ai>=0&&Math.abs(di-ai)<200){const st0=Math.max(di,ai),aft=T.filter(x=>x.i>st0&&x.i-st0<300);if(aft.length>=2&&aft[1].i-aft[0].i<120){const first=di<ai?'Departure':'Arrival';tm=r.dir===first?aft[0]:aft[1]}}}
+  if(tm)r.time=tm.v;
   const dt=pick(D,tm?[tm.i]:anchors);if(dt)r.date=dt.v;
   // passengers
   const pas=new Set();let m;const rp=/\b(MR|MRS|MS|MISS|MSTR|MASTER|Mr|Mrs|Ms|Miss|Mstr|Master)\.?\s+([A-Z][A-Za-z]+(?:\s+[A-Z][A-Za-z]+){0,2})/g;while(m=rp.exec(t))pas.add(m[2].replace(/\s+/g,' ').trim());
   const ri=/^\s*\d{1,2}\.?\s+([A-Z][A-Z .]{2,40}?)\s+(\d{1,3})\s+(M|F|MALE|FEMALE)\b/gim;while(m=ri.exec(t))pas.add(m[1].replace(/\s+/g,' ').trim());
+  const rpx=/PASSENGER\s*:\s*([A-Z][A-Z ]{2,40}?)\s+(?:MR|MRS|MS|MSTR|MISS)\b/g;while(m=rpx.exec(t))pas.add(m[1].trim().split(/\s+/).reverse().join(' '));
   r.names=[...pas];const ad=t.match(/(\d+)\s*adult/i);r.pax=Math.max(1,r.names.length,ad?+ad[1]:0);
   return r;
 }
@@ -645,7 +649,7 @@ function bulkShell(title,help,kindIds){
   const dl=$('#dlg');dl.classList.add('wide');
   dl.innerHTML=`<div style="display:grid;gap:10px"><div class="row" style="justify-content:space-between"><h3>${title}</h3><button id="bx">Close</button></div>
    <p class="note" style="margin:0">${help}</p>
-   <label class="pickbtn">＋ Choose from gallery / files<input id="bf" type="file" accept="image/*,application/pdf" multiple></label>
+   <div class="pickrow"><label class="pickbtn">📷 Photos / gallery<input class="bfin" type="file" accept="image/*" multiple></label><label class="pickbtn">📄 PDF / Files<input class="bfin" type="file" accept="application/pdf,image/*,.pdf" multiple></label></div>
    <div id="bl" style="display:grid;gap:10px"></div>
    <div class="row" id="bfoot" hidden><button class="pri" id="bs">Save all</button><span id="bst" class="note"></span></div></div>`;
   dl.showModal();dl.onclose=()=>{dl.classList.remove('wide');dl.onclose=null};
@@ -684,7 +688,7 @@ function bulkIds(){
     if(m&&m.sure){it.gid=m.id;try{await saveOne(it);it.status='Attached automatically ✓ ('+m.hit.join(', ')+')'}catch(e){it.status='Save failed – tap Save: '+e.message}}
     else if(m){it.gid=m.id;it.status='Not sure ('+m.hit.join(', ')+') – check the guest, then Save'}else it.status='Name not found – choose the guest'};
   const done=async()=>{await refresh();const a=items.filter(i=>i.saved).length,l=items.filter(i=>!i.saved&&!i.bad).length;toast(a+' attached automatically'+(l?', '+l+' need you':''));draw()};
-  $('#bf').onchange=e=>{takeFiles([...e.target.files],items,draw,after,done);e.target.value=''};
+  document.querySelectorAll('.bfin').forEach(i=>i.onchange=e=>{takeFiles([...e.target.files],items,draw,after,done);e.target.value=''});
   $('#dlg').onpaste=e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();takeFiles(fs,items,draw,after,done)}};
   $('#bs').onclick=async()=>{$('#bs').disabled=true;let ok=0,bad=0;
     for(const it of items){if(it.saved||it.bad||!it.gid)continue;
@@ -731,7 +735,7 @@ function bulkTickets(){
     if(ex){it.dupe=true;it.v={...ex,...Object.fromEntries(Object.entries(guess).filter(([k,x])=>x&&!['guest','stay','notes'].includes(k))),notes:ex.notes||guess.notes}}else it.v={id:uid(),...guess};
     status(it);if(it.locked)it.status='Locked PDF – please fill in by hand'};
   const take=fs=>takeFiles(fs,items,draw,it=>{after(it)});
-  $('#bf').onchange=e=>{take([...e.target.files]);e.target.value=''};
+  document.querySelectorAll('.bfin').forEach(i=>i.onchange=e=>{take([...e.target.files]);e.target.value=''});
   $('#dlg').onpaste=e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();take(fs)}};
   $('#bs').onclick=async()=>{$('#bs').disabled=true;let ok=0,bad=0;
     for(const it of items){if(it.saved||it.bad||!it.ok)continue;it.status='Saving…';draw();
@@ -835,7 +839,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v9-2026-12-12';
+const BUILD='v11-2026-12-13';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

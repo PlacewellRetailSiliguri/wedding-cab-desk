@@ -155,6 +155,7 @@ const api={
   async ping(tok,p){if(LIVE)return rpc('driver_ping',{p_token:tok,p_lat:p.lat,p_lng:p.lng,p_acc:p.acc,p_speed:p.speed});const d=dget();const cab=d.cabs.find(c=>c.token===tok);dput(d,'locations',{id:cab.id,...p,sim:false,at:new Date().toISOString()});dset(d)},
   async status(tok,trip,st){if(LIVE)return rpc('driver_status',{p_token:tok,p_trip:trip,p_status:st});const d=dget();dput(d,'trip_state',{id:trip,status:st,at:new Date().toISOString()});dset(d)},
   async docAdd(row){if(LIVE)return rpc('doc_add',{p_pin:pin(),p_id:row.id,p_guest:row.guest_id,p_kind:row.kind,p_mime:row.mime,p_fname:row.fname,p_data:row.data});const d=dget();(d.docs||(d.docs=[])).push({...row,size:Math.round(row.data.length*3/4),uploaded_by:'Demo',at:new Date().toISOString()});try{localStorage.setItem(DK,JSON.stringify(d))}catch(e){d.docs.pop();throw new Error('Demo storage full – the live app has room for it')}},
+  async docLink(id,also){if(LIVE)return rpc('doc_link',{p_pin:pin(),p_id:id,p_also:also});const d=dget();const x=(d.docs||[]).find(x=>x.id===id);if(x)x.also=also;dset(d)},
   async docGet(id){if(LIVE)return rpc('doc_get',{p_pin:pin(),p_id:id});return (dget().docs||[]).find(x=>x.id===id)},
   async staffList(){return LIVE?rpc('staff_list',{p_pin:pin()}):[]},
   async staffAdd(n){return rpc('staff_add',{p_pin:pin(),p_name:n})},
@@ -418,11 +419,11 @@ function rTickets(){
     {k:'dir',l:'Type',o:['Arrival','Departure']},{k:'mode',l:'By',o:['Train','Flight']},{k:'ref',l:'Train / flight no.',ph:'12343 or 6E 6721'},
     {k:'station',l:'Station / airport',o:stations},{k:'stay',l:'Hotel / venue',o:stays},{k:'date',l:'Date',t:'date',req:1},{k:'time',l:'Arrival or departure time',t:'time',req:1},{k:'notes',l:'Notes'}],
     [['Guest',r=>`<b>${esc(r.guest)}</b><div class="note">${esc(r.pax)} pax ${r.phone?'· '+esc(r.phone):''}</div>`],['Type',r=>esc(r.dir+' · '+r.mode+' '+(r.ref||''))],
-     ['When',r=>esc(nice(r.date)+' '+(r.time||'time TBC'))],['Route',r=>esc(r.dir==='Departure'?pname(r.stay)+' → '+pname(r.station):pname(r.station)+' → '+pname(r.stay))],['File',r=>r.doc_id?`<button class="sm" data-view="${esc(r.doc_id)}">View ticket</button>`:'<span class="note">—</span>']],
+     ['When',r=>esc(nice(r.date)+' '+(r.time||'time TBC'))],['Route',r=>esc(r.dir==='Departure'?pname(r.stay)+' → '+pname(r.station):pname(r.station)+' → '+pname(r.stay))],['Guests on ticket',r=>{const ids=idsOf(r.guest_id),gs=ids.map(id=>(S.guests||[]).find(g=>g.id===id)).filter(Boolean);return `${gs.length?`<div class="note">${gs.map(g=>esc(g.name)).join('<br>')}</div>`:'<span class="note">None linked</span>'}<button class="sm" data-tg="${esc(r.id)}" style="margin-top:4px">Link guests</button>`}],['File',r=>r.doc_id?`<button class="sm" data-view="${esc(r.doc_id)}">View ticket</button>`:'<span class="note">—</span>']],
     {noun:'tickets',head:'<div class="row" style="margin-bottom:10px"><button class="pri" id="tkup">Upload tickets (PDF / screenshots)</button></div><p class="note">Upload ticket files above, or enter each guest party’s train or flight once. Times are the scheduled arrival (for pickups) or departure (for drops). The plan updates instantly.</p>',
      mid:`<details style="margin-top:12px"><summary>Bulk add: paste from Excel / Google Sheets</summary><p class="note">One ticket per line, columns in this order (comma or tab separated):<br>Guest, People, Phone, Arrival/Departure, Train/Flight, Number, Station name, Hotel name, Date (YYYY-MM-DD or DD-MM-YYYY), Time (HH:MM)</p>
        <textarea id="bulk" placeholder="Sharma family, 4, 98xxxxxxxx, Arrival, Train, 12343, NJP Railway Station, Guest hotel 1, 22-01-2027, 08:05"></textarea><button id="bulkbtn" style="margin-top:8px">Import lines</button><div id="bulkres" class="note"></div></details>`,
-     after:draw=>{$('#tkup').onclick=bulkTickets;document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>viewDoc(b.dataset.view));$('#bulkbtn').onclick=async()=>{const lines=$('#bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean);let ok=0,bad=[];
+     after:draw=>{$('#tkup').onclick=bulkTickets;document.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const r=S.travels.find(x=>x.id===b.dataset.tg);pickGuests('Guests on '+(r.ref||r.mode)+' · '+nice(r.date||''),idsOf(r.guest_id),async ids=>{await api.upsert('travels',{...r,guest_id:ids.join(',')||null});if(r.doc_id)await linkDoc(r.doc_id,ids)})});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>viewDoc(b.dataset.view));$('#bulkbtn').onclick=async()=>{const lines=$('#bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean);let ok=0,bad=[];
        const find=n=>{n=(n||'').trim().toLowerCase();return S.places.find(p=>p.name.toLowerCase()===n)||S.places.find(p=>p.name.toLowerCase().startsWith(n)||n.startsWith(p.name.toLowerCase().split(' ')[0]))};
        for(const ln of lines){const c=ln.split(/\t|,/).map(s=>s.trim());if(c.length<10){bad.push(ln);continue}
          let[g,px,ph,dir,mode,ref,st,stay,date,time]=c;const m=date.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);if(m)date=m[3]+'-'+p2(m[2])+'-'+p2(m[1]);
@@ -452,7 +453,28 @@ function rPlaces(){
 const IDK=[['aadhaar','Aadhaar'],['voter','Voter ID'],['passport','Passport'],['ticket','Ticket'],['other','Other']];
 const kname=k=>(IDK.find(x=>x[0]===k)||[k,k])[1];
 const isId=k=>k==='aadhaar'||k==='voter'||k==='passport';
-const gdocs=gid=>(S.docs||[]).filter(d=>d.guest_id===gid);
+const gdocs=gid=>(S.docs||[]).filter(d=>d.guest_id===gid||String(d.also||'').split(',').includes(gid));
+const idsOf=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+function pickGuests(title,sel,onSave){
+  const dl=$('#dlg'),G=[...(S.guests||[])].sort((a,b)=>a.name.localeCompare(b.name)),chosen=new Set(sel);let q='';
+  dl.classList.add('wide');dl.onclose=()=>{dl.classList.remove('wide');dl.onclose=null};
+  const draw=()=>{const L=G.filter(g=>!q||(g.name+' '+(g.room||'')+' '+pname(g.hotel)).toLowerCase().includes(q.toLowerCase()));
+    $('#pgl').innerHTML=L.map(g=>`<label style="display:flex;flex-direction:row;gap:10px;align-items:center;color:var(--ink);font-size:16px;padding:6px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-pg="${esc(g.id)}" ${chosen.has(g.id)?'checked':''} style="width:24px;min-height:24px;flex:none"><span><b>${esc(g.name)}</b><span class="note"> · ${esc(g.room||'')} ${esc((pname(g.hotel)||'').replace(/\s*\(.*\)/,''))} · ${need(g)} people</span></span></label>`).join('');
+    $('#pgl').querySelectorAll('[data-pg]').forEach(c=>c.onchange=()=>{c.checked?chosen.add(c.dataset.pg):chosen.delete(c.dataset.pg);cnt()});cnt()};
+  const cnt=()=>{const n=[...chosen].reduce((a,id)=>a+need(G.find(g=>g.id===id)||{}),0);$('#pgc').textContent=chosen.size+' families · '+n+' people selected'};
+  dl.innerHTML=`<div style="display:grid;gap:10px"><div class="row" style="justify-content:space-between"><h3>${esc(title)}</h3><button id="pgx">Cancel</button></div>
+   <p class="note" style="margin:0">Tick every family on this ticket. One ticket can cover many guests.</p>
+   <input id="pgq" placeholder="Search name, room or hotel"><div class="row"><button class="sm" id="pga">Tick all shown</button><button class="sm" id="pgn">Clear all</button></div>
+   <div id="pgl" style="max-height:50vh;overflow:auto"></div>
+   <div class="row" style="position:sticky;bottom:0;background:var(--card);padding-top:8px"><button class="pri" id="pgs">Save</button><span id="pgc" class="note"></span></div></div>`;
+  dl.showModal();draw();
+  $('#pgq').oninput=e=>{q=e.target.value;draw()};
+  $('#pga').onclick=()=>{$('#pgl').querySelectorAll('[data-pg]').forEach(c=>chosen.add(c.dataset.pg));draw()};
+  $('#pgn').onclick=()=>{chosen.clear();draw()};
+  $('#pgx').onclick=()=>dl.close();
+  $('#pgs').onclick=async()=>{$('#pgs').disabled=true;try{await onSave([...chosen]);dl.close();await refresh();render();toast('Saved – ticket linked to '+chosen.size+' families')}catch(e){toast(e.message);$('#pgs').disabled=false}};
+}
+async function linkDoc(docId,ids){const meta=(S.docs||[]).find(d=>d.id===docId);if(!meta)return;await api.docLink(docId,ids.filter(x=>x!==meta.guest_id).join(','))}
 const idCount=g=>new Set(gdocs(g.id).filter(d=>isId(d.kind)).map(d=>d.fname+'|'+d.size)).size;
 const need=g=>Math.max(1,+g.pax||1);
 const firstPhone=p=>String(p||'').split(/[,/]/)[0].trim();
@@ -754,8 +776,9 @@ async function viewDoc(id){
     dl.innerHTML=`<div style="display:grid;gap:10px;min-width:min(80vw,600px)"><h3>${esc(kname(meta.kind))} · ${esc(g?.name||'')}</h3>
      ${d.mime.startsWith('image/')?`<img src="${url}" alt="${esc(kname(meta.kind))}" style="max-width:100%;max-height:65vh;object-fit:contain">`:`<iframe src="${url}" title="Document" style="width:100%;height:65vh;border:0"></iframe>`}
      <p class="note">Uploaded by ${esc(meta.uploaded_by||'—')} · ${esc(ago(meta.at))}</p>
-     <div class="row"><a class="badge" style="padding:10px 14px" href="${url}" download="${esc((g?.name||'doc')+' - '+kname(meta.kind)+(d.mime==='application/pdf'?'.pdf':'.jpg'))}">Download</a><button id="dd">Delete</button><button id="dx">Close</button></div></div>`;
+     <div class="row"><a class="badge" style="padding:10px 14px" href="${url}" download="${esc((g?.name||'doc')+' - '+kname(meta.kind)+(d.mime==='application/pdf'?'.pdf':'.jpg'))}">Download</a><button id="dsh">Link to more guests</button><button id="dd">Delete</button><button id="dx">Close</button></div></div>`;
     $('#dx').onclick=()=>{dl.close();URL.revokeObjectURL(url)};
+    $('#dsh').onclick=()=>{URL.revokeObjectURL(url);const own=(S.guests||[]).some(x=>x.id===meta.guest_id)?[meta.guest_id]:[];pickGuests('Who is on this '+kname(meta.kind).toLowerCase()+'?',[...own,...idsOf(meta.also)],async ids=>{await api.docLink(id,ids.filter(x=>x!==meta.guest_id).join(','));const tr=(S.travels||[]).find(t=>t.doc_id===id);if(tr)await api.upsert('travels',{...tr,guest_id:ids.join(',')||null})})};
     $('#dd').onclick=()=>{dl.close();confirmBox('Delete this file?',async()=>{try{await api.del('guest_docs',id);await refresh();render()}catch(err){toast(err.message)}})};
   }catch(err){dl.innerHTML=`<p>${esc(err.message)}</p><button id="dx">Close</button>`;$('#dx').onclick=()=>dl.close()}
 }
@@ -839,7 +862,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v11-2026-12-13';
+const BUILD='v12-2026-12-13';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

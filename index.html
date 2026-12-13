@@ -286,7 +286,7 @@ function render(){
     const team=String(c.team||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]&&x[2]);
     let h='';if(c.vendorPhone)h+=`<div class="vend"><div><div class="note" style="color:inherit;opacity:.85">Cab coordinator – all taxi bookings & changes</div><b style="font-size:22px">${esc(c.vendorName||'Cab coordinator')}</b> <span>${esc(c.vendorPhone)}</span></div>${btns(c.vendorName||'',c.vendorPhone)}</div>`;
     if(team.length)h+=`<div class="vend" style="background:var(--card);color:var(--ink);border:1px solid var(--line);display:grid;gap:8px"><div class="note">${esc(team[0][1]||'Team')} – support on the ground</div>${team.map(([n,r,p])=>`<div class="row" style="justify-content:space-between"><div><b style="font-size:19px">${esc(n)}</b> <span>${esc(p)}</span>${odd(p)?' <span class="warn">(number to confirm)</span>':''}</div>${btns(n,p)}</div>`).join('')}</div>`;
-    if(h)$('#main').insertAdjacentHTML('afterbegin',h)}
+    h+=stayPanel();if(h){$('#main').insertAdjacentHTML('afterbegin',h);wireStay()}}
   autoPublish(P);
 }
 function daysTable(P){return `<h2>Cabs needed per date</h2>
@@ -513,6 +513,26 @@ function rRooming(){
   $('#rcopy').onclick=()=>{const t=hn+' – rooming list ('+cfg().event+')\n'+rows.map(r=>`${r.act?'Room '+r.act:'Room '+(r.room||'TBA')+' (tentative)'} – ${r.g.name} – ${need(r.g)} pax – ${sd(r.a)} to ${sd(r.b)}${r.ci?' – checked in':''}`).join('\n');
     navigator.clipboard.writeText(t).then(()=>toast('List copied – paste into WhatsApp'),()=>toast('Copy blocked'))};
 }
+let sh='',sn='';
+const hShort=h=>(pname(h)!=='—'?pname(h):h).replace(/\s*\(.*\)/,'').replace(/^The\s+/,'').replace(/\s+Hotel.*|,.*$/,'');
+function stayRows(h,n){const out=[];for(const g of S.guests||[])stays2(g).forEach((st,i)=>{if(st.h===h&&st.a<=n&&n<st.b)out.push({g,s:i+1,room:st.r,act:i?g.actual_room2:g.actual_room,ci:i?g.checked_in2:g.checked_in,a:st.a,b:st.b})});
+  return out.sort((x,y)=>String(x.act||x.room||'zz').localeCompare(String(y.act||y.room||'zz'),undefined,{numeric:true})||String(x.g.name).localeCompare(String(y.g.name)))}
+function stayPanel(){const R=roomNights();const hs=R.hotels.filter(h=>R.nights.some(n=>R.cell(h,n).used||R.cell(h,n).booked));if(!hs.length)return '';
+  if(!hs.includes(sh))sh=hs[0];const ns=R.nights.filter(n=>R.cell(sh,n).used||R.cell(sh,n).booked);if(!ns.includes(sn))sn=ns[0];
+  const nx=n=>{const d=new Date(n+'T00:00');d.setDate(d.getDate()+1);return ymd(d)},dm=n=>new Date(n+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  const rows=stayRows(sh,sn),c=R.cell(sh,sn),ppl=rows.reduce((a,r)=>a+need(r.g),0),v=c.booked==null?null:c.booked-c.used;
+  return `<div id="stayp" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px"><h2 style="margin-top:0">Who is staying where</h2><p class="note" style="margin-top:-6px">Ordered by room. Tap a hotel, then a night.</p>
+  <div class="row" style="margin-bottom:8px">${hs.map(h=>`<button class="${h===sh?'pri':''}" data-sh="${esc(h)}">🏨 ${esc(hShort(h))}</button>`).join('')}</div>
+  <div class="row" style="margin-bottom:10px">${ns.map(n=>`<button class="${n===sn?'pri':''}" data-sn="${n}" style="padding:6px 12px;min-height:0;font-size:15px">${esc(dm(n))}<span style="display:block;font-size:11px;opacity:.75">night</span></button>`).join('')}</div>
+  <div style="font-size:16px;margin:4px 0"><b>${rows.length}</b> rooms in use · <b>${ppl}</b> guests${c.booked!=null?` · <b>${c.booked}</b> booked · ${v>0?`<span class="warn">${v} vacant</span>`:v<0?`<span class="warn">${-v} over booking – check</span>`:'full ✓'}`:''}</div>
+  <div class="row" style="margin:8px 0"><button id="scopy">Copy list</button><button id="sfull">Enter actual rooms</button></div>
+  ${rows.length?`<div style="display:grid;gap:6px">${rows.map(r=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:6px"><div style="min-width:4.2em;text-align:center"><b style="font-size:17px">${esc(r.act||r.room||'TBA')}</b><div class="note" style="font-size:11px">${r.act?'actual':r.room?'tentative':'to allot'}</div></div><div style="flex:1"><b>${esc(r.g.name)}</b> <span class="note">· ${need(r.g)} pax${r.a===sn?' · arrives':''}${r.b===nx(sn)?' · leaves '+esc(dm(r.b)):''}</span>${r.g.phone?` <a class="note" href="tel:${esc(tel(firstPhone(r.g.phone)))}">📞</a>`:''}</div><div>${r.ci?'✅':''}</div></div>`).join('')}</div>`:'<p class="note">Nobody allotted to this hotel for this night yet.</p>'}</div>`}
+function wireStay(){const p=$('#stayp');if(!p)return;
+  p.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{sh=b.dataset.sh;sn='';render()});
+  p.querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{sn=b.dataset.sn;render()});
+  $('#sfull').onclick=()=>{rh=sh;tab='guests';history.replaceState(null,'','#guests');render()};
+  $('#scopy').onclick=()=>{const rows=stayRows(sh,sn);const t=hShort(sh)+' – night of '+nice(sn)+' ('+cfg().event+')\n'+rows.map(r=>`Room ${r.act||r.room||'TBA'}${!r.act&&r.room?' (tentative)':''} – ${r.g.name} – ${need(r.g)} pax`).join('\n')+'\nTotal: '+rows.length+' rooms, '+rows.reduce((a,r)=>a+need(r.g),0)+' guests';
+    navigator.clipboard.writeText(t).then(()=>toast('Copied – paste into WhatsApp'),()=>toast('Copy blocked'))}}
 const hotelBtns=()=>{const hs=[...new Set((S.guests||[]).flatMap(g=>[g.hotel,g.hotel2]).filter(Boolean))];return hs.map(h=>`<button class="${rh===h?'pri':''}" data-rh="${esc(h)}">${esc((pname(h)!=='—'?pname(h):h).replace(/\s*\(.*\)/,'').replace(/^The\s+/,'').replace(/\s+Hotel.*|,.*$/,''))} rooms</button>`).join('')};
 const wireHotelBtns=()=>document.querySelectorAll('[data-rh]').forEach(b=>b.onclick=()=>{rh=b.dataset.rh;rRooming()});
 function rGuests(){
@@ -862,7 +882,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v12-2026-12-13';
+const BUILD='v13-2026-12-13';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

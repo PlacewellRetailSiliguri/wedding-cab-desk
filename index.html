@@ -36,12 +36,14 @@ h3{font-size:18px;font-weight:800}
 a{color:var(--mag)}
 p{margin:.6em 0}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:8px 16px;border-radius:var(--r-btn);border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;touch-action:manipulation;transition:background-color .15s,border-color .15s}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:var(--r-btn);border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600;line-height:1.2;touch-action:manipulation;transition:background-color .15s,border-color .15s}
+a.btn{text-decoration:none;white-space:nowrap}
+.i{width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
 button:disabled{opacity:.55;cursor:default}
-button.pri{background:var(--mag);border-color:var(--mag);color:#fff}
-button.sm{min-height:38px;padding:5px 12px;font-size:14px}
+button.pri,a.btn.pri{background:var(--mag);border-color:var(--mag);color:#fff}
+button.sm,a.btn.sm{min-height:38px;padding:5px 12px;font-size:14px;gap:6px}
 :focus-visible{outline:3px solid var(--mag);outline-offset:2px}
-@media (hover:hover){button:hover{border-color:var(--ink)}button.pri:hover{background:var(--mag-dk);border-color:var(--mag-dk)}nav.tabs button:not([aria-current=true]):hover{background:rgba(191,227,238,.14)}}
+@media (hover:hover){button:hover,a.btn:hover{border-color:var(--ink)}button.pri:hover,a.btn.pri:hover{background:var(--mag-dk);border-color:var(--mag-dk)}nav.tabs button:not([aria-current=true]):hover{background:rgba(191,227,238,.14)}}
 button:active{transform:translateY(1px)}
 input,select,textarea{min-height:46px;padding:9px 12px;border:1.5px solid var(--line);border-radius:var(--r-btn);background:var(--card);width:100%}
 input[type=checkbox]{width:auto;min-height:0}
@@ -74,14 +76,22 @@ main.signin h1{margin-bottom:6px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;align-items:end}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.form>.row{grid-column:1/-1}
 .chips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .chip{flex:none;display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-width:140px;scroll-snap-align:start}
 .chip b{display:block;font-size:30px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
-.chip[aria-pressed=true]{border-color:var(--mag);box-shadow:inset 0 0 0 1.5px var(--mag)}
+.chip[aria-pressed=true],.tog.on{background:var(--sea);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
+.tog.night{flex-direction:column;gap:0;line-height:1.15;padding:6px 14px;font-size:15px}
+.tog.night span{font-size:11px;font-weight:600;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:14px}
+.icall{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);color:var(--ink);vertical-align:middle;margin-left:6px}
+.icall .i{width:16px;height:16px}
+.ok-i{color:var(--ok);display:inline-flex}
+.warn .i,.note .i{width:1.1em;height:1.1em;margin-right:4px}
 .kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));margin:16px 0}
 .kpi{background:var(--sea);border-radius:var(--r-card);padding:14px 16px;font-size:14px;font-weight:600;line-height:1.35}
 .kpi b{display:block;font-size:34px;font-weight:800;line-height:1.05;margin-bottom:4px;font-variant-numeric:tabular-nums}
-.kpi.bad{background:var(--mag);color:#fff}
+.kpi.bad{background:var(--warn);color:var(--on-warn)}
 
 table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
@@ -89,7 +99,7 @@ tbody tr:last-child td{border-bottom:0}
 th{font-size:13px;color:var(--mute);font-weight:700;background:var(--land)}
 pre,.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .st{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--line);white-space:nowrap}
-.st.done{background:var(--ok);color:var(--on-ok)}.st.onboard{background:var(--mag);color:#fff}.st.reached{background:var(--warn);color:var(--on-warn)}
+.st.done{background:var(--ok);color:var(--on-ok)}.st.miss{background:var(--warn);color:var(--on-warn)}.st.onboard{background:var(--mag);color:#fff}.st.reached{background:var(--warn);color:var(--on-warn)}
 
 /* timeline */
 .gantt{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -112,7 +122,7 @@ pre,.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .cab{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:12px 14px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mute);margin-right:6px}
 .dot.on{background:var(--live)}.dot.stale{background:var(--warn)}
-.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--mag);border:2px solid #fff;box-shadow:0 1px 4px #0006;display:grid;place-items:center}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1d7a46;border:2px solid #fff;box-shadow:0 1px 4px #0006;display:grid;place-items:center}
 .pin span{transform:rotate(45deg);color:#fff;font:800 12px Overpass,sans-serif}
 .pin.stale{background:#b25d00}.pin.off{background:#6b7a80}
 .plc{width:14px;height:14px;background:#13242e;border:2px solid #fbfbf2;border-radius:3px}
@@ -125,7 +135,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 
 /* uploads */
 .bi{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}
-.pickbtn{display:flex;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--mag);border-radius:12px;color:var(--mag);font-weight:800;font-size:17px;cursor:pointer;position:relative}
+.pickbtn{display:flex;gap:8px;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--mag);border-radius:12px;color:var(--mag);font-weight:800;font-size:17px;cursor:pointer;position:relative}
 .pickbtn input{position:absolute;opacity:0;width:1px;height:1px}
 .pickrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pickrow .pickbtn{font-size:16px;text-align:center;padding:6px}
 #bfoot{position:sticky;bottom:-20px;background:var(--card);padding:10px 0;border-top:1px solid var(--line)}
@@ -133,8 +143,9 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 
 /* cab coordinator panel */
 .vend{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:var(--navy);color:#fbfbf2;border-radius:var(--r-card);padding:14px 16px;margin-bottom:14px}
-.vbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border-radius:var(--r-btn);background:var(--mag);color:#fff!important;font-weight:800;text-decoration:none}
-.vbtn+.vbtn{background:var(--live);color:#04210f!important}
+.vend .btn{min-height:46px}
+.vend:not(.alt) .btn:not(.pri){background:transparent;color:#fbfbf2;border-color:rgba(251,251,242,.45)}
+.vend.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);display:grid;gap:8px}
 
 /* ===== Driver screen (phone first) ===== */
 .drvh .top{max-width:560px;flex-wrap:nowrap}
@@ -145,12 +156,13 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 .drv{max-width:560px;margin:auto;padding:14px max(16px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .drv h2{margin:26px 0 4px;display:flex;align-items:center;gap:8px}
 .drv h2 .count{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:var(--mag);color:#fff;font-size:15px}
-.big{display:block;width:100%;min-height:66px;font-size:21px;font-weight:800;border-radius:14px;letter-spacing:.01em}
+.big{display:flex;flex-direction:column;gap:2px;width:100%;min-height:66px;font-size:21px;font-weight:800;border-radius:14px;letter-spacing:.01em}
+.bl{display:inline-flex;align-items:center;gap:10px}
 .big small{display:block;font-size:13px;font-weight:600;opacity:.9;letter-spacing:0}
 .big.ghost{min-height:54px;font-size:17px;background:var(--card);border-color:var(--line);color:var(--ink)}
 .msg{background:var(--mag);color:#fff;border-radius:var(--r-card);padding:14px 16px;margin:4px 0 14px;box-shadow:0 8px 24px rgba(214,18,126,.28)}
 .msg a{color:#fff}
-.msg-h{font-size:13px;font-weight:700;opacity:.9}
+.msg-h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;opacity:.9}
 .msg p{margin:4px 0 12px;font-size:19px;font-weight:800;line-height:1.3}
 .msg-a{display:flex;gap:8px}
 .msg-a>*{flex:1;min-height:50px;border-radius:var(--r-btn);display:inline-flex;align-items:center;justify-content:center;font-weight:800;text-decoration:none}
@@ -164,14 +176,15 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 .gdot.wait{background:var(--warn)}
 .gdot.err{background:#d0312d;box-shadow:0 0 0 5px rgba(208,49,45,.2)}
 .gps-tip{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
-.deskcall{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:54px;margin:12px 0 0;padding:10px 16px;border-radius:var(--r-btn);border:1.5px solid var(--line);background:var(--card);color:var(--ink)!important;font-weight:700;text-decoration:none}
-.deskcall span{color:var(--mag);font-variant-numeric:tabular-nums}
+.deskcall{display:flex;align-items:center;gap:10px;min-height:54px;margin:12px 0 0;padding:10px 16px;border-radius:var(--r-btn);border:1.5px solid var(--line);background:var(--card);color:var(--ink)!important;font-weight:700;text-decoration:none}
+.deskcall b{flex:1}
+.deskcall span{color:var(--mute);font-variant-numeric:tabular-nums}
 .trip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
 .trip.first{border-width:2px;border-color:var(--ink)}
 .trip.is-onboard{border-color:var(--mag)}
 .trip-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ttime{font-size:36px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.trip-top .pax{margin-left:auto;font-size:14px;color:var(--mute);font-weight:700}
+.trip-top .pax{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:14px;color:var(--mute);font-weight:700}
 .route{list-style:none;margin:14px 0 4px;padding:0}
 .route li{position:relative;padding:0 0 14px 30px}
 .route li:last-child{padding-bottom:0}
@@ -184,15 +197,16 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 .guests{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
 .guests li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .guests b{font-size:16px}
-.callbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:72px;min-height:44px;padding:6px 14px;border-radius:var(--r-btn);border:1.5px solid var(--ok);color:var(--ok)!important;font-weight:800;text-decoration:none}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 14px;padding:0;counter-reset:s}
-.steps li{counter-increment:s;position:relative;padding-top:32px;text-align:center;font-size:13px;font-weight:700;line-height:1.25;color:var(--mute)}
-.steps li::before{content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;line-height:22px;text-align:center}
+.guests .callbtn{flex:none;min-height:44px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 14px;padding:0}
+.steps li{position:relative;padding-top:32px;text-align:center;font-size:13px;font-weight:700;line-height:1.25;color:var(--mute)}
+.sn{position:absolute;z-index:1;top:0;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;font-weight:800;line-height:1}
+.sn .i{width:15px;height:15px}
 .steps li+li::after{content:"";position:absolute;top:12px;left:calc(-50% + 12px);right:calc(50% + 16px);height:2px;background:var(--line)}
 .steps li.done,.steps li.now{color:var(--ink)}
-.steps li.done::before{content:"\2713";background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
+.steps li.done .sn{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}
 .steps li.done::after{background:var(--ok)}
-.steps li.now::before{border-color:var(--mag);color:var(--mag)}
+.steps li.now .sn{border-color:var(--mag);color:var(--mag)}
 .acts{display:grid;gap:8px}
 .navbtn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:var(--r-btn);border:1.5px solid var(--ink);color:var(--ink)!important;font-weight:800;text-decoration:none}
 .acts .go{min-height:60px;font-size:20px;font-weight:800;border-radius:12px}
@@ -200,6 +214,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 .acts .more button{flex:1;min-height:44px}
 .empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--r-card);padding:18px;margin:12px 0}
 .empty p{margin:4px 0 0}
+.empty b{display:flex;align-items:center;gap:8px}
 
 /* ===== Tablet and phone ===== */
 @media (max-width:860px){
@@ -233,7 +248,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
   #bfoot{bottom:calc(-18px - env(safe-area-inset-bottom))}
   .vend{padding:12px 14px}
   .vend>.row{width:100%}
-  .vend .vbtn{flex:1}
+  .vend .btn{flex:1}
 }
 @media (max-width:380px){
   .ttime{font-size:32px}
@@ -257,6 +272,9 @@ const LIVE=!!(CFG.url&&CFG.key);
 const DEF={event:'Wedding',speed:24,arrWait:20,flightReport:120,trainReport:45,window:45,defTravel:40,desk:''};
 const DK='wcab-demo-v1',PK='wcab-pin';
 const $=s=>document.querySelector(s);
+/* Icons: Heroicons v2.2.0, 24px outline (MIT licence, Tailwind Labs, heroicons.com) */
+const IC={call:'<path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/>',wa:'<path d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 0 1-.825-.242m9.345-8.334a2.126 2.126 0 0 0-.476-.095 48.64 48.64 0 0 0-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0 0 11.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"/>',msg:'<path d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/>',hotel:'<path d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Zm0 3h.008v.008h-.008v-.008Z"/>',checkin:'<path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>',check:'<path d="m4.5 12.75 6 6 9-13.5"/>',photo:'<path d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/> <path d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM18.75 10.5h.008v.008h-.008V10.5Z"/>',pdf:'<path d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>',close:'<path d="M6 18 18 6M6 6l12 12"/>',back:'<path d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>',nav:'<path d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/> <path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/>',duty:'<path d="M9.348 14.652a3.75 3.75 0 0 1 0-5.304m5.304 0a3.75 3.75 0 0 1 0 5.304m-7.425 2.121a6.75 6.75 0 0 1 0-9.546m9.546 0a6.75 6.75 0 0 1 0 9.546M5.106 18.894c-3.808-3.807-3.808-9.98 0-13.788m13.788 0c3.808 3.807 3.808 9.98 0 13.788M12 12h.008v.008H12V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/>',end:'<path d="M5.636 5.636a9 9 0 1 0 12.728 0M12 3v9"/>',copy:'<path d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5A3.375 3.375 0 0 0 6.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0 0 15 2.25h-1.5a2.251 2.251 0 0 0-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 0 0-9-9Z"/>',upload:'<path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>',download:'<path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/>',add:'<path d="M12 4.5v15m7.5-7.5h-15"/>',send:'<path d="M6 12 3.269 3.125A59.769 59.769 0 0 1 21.485 12 59.768 59.768 0 0 1 3.27 20.875L5.999 12Zm0 0h7.5"/>',find:'<path d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/>',show:'<path d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/> <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>',del:'<path d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/>',edit:'<path d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/>',install:'<path d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/>',guests:'<path d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/>',link:'<path d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/>',empty:'<path d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>',warn:'<path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>',open:'<path d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>',flag:'<path d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5"/>'};
+const ico=n=>'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(IC[n]||'')+'</svg>';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
@@ -423,10 +441,10 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
   const P=plan();({plan:rPlan,guests:rGuests,map:rMap,tickets:rTickets,cabs:rCabs,places:rPlaces,settings:rSettings}[tab]||rPlan)(P);
   const c=cfg();if(tab==='plan'||!tab){const telh=p=>{const t=tel(p);return 'tel:'+(t.length===10?'+91'+t:t)},odd=p=>tel(p).replace(/^\+?91/,'').length!==10;
-    const btns=(n,p)=>`<div class="row"><a class="vbtn" href="${esc(telh(p))}">📞 Call</a><a class="vbtn" href="${esc(wa(p,'Hi '+n+', regarding '+c.event+': '))}" target="_blank" rel="noopener">WhatsApp</a></div>`;
+    const btns=(n,p)=>`<div class="row"><a class="btn pri" href="${esc(telh(p))}">${ico('call')}Call</a><a class="btn" href="${esc(wa(p,'Hi '+n+', regarding '+c.event+': '))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a></div>`;
     const team=String(c.team||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]&&x[2]);
     let h='';if(c.vendorPhone)h+=`<div class="vend"><div><div class="note" style="color:inherit;opacity:.85">Cab coordinator – all taxi bookings & changes</div><b style="font-size:22px">${esc(c.vendorName||'Cab coordinator')}</b> <span>${esc(c.vendorPhone)}</span></div>${btns(c.vendorName||'',c.vendorPhone)}</div>`;
-    if(team.length)h+=`<div class="vend" style="background:var(--card);color:var(--ink);border:1px solid var(--line);display:grid;gap:8px"><div class="note">${esc(team[0][1]||'Team')} – support on the ground</div>${team.map(([n,r,p])=>`<div class="row" style="justify-content:space-between"><div><b style="font-size:19px">${esc(n)}</b> <span>${esc(p)}</span>${odd(p)?' <span class="warn">(number to confirm)</span>':''}</div>${btns(n,p)}</div>`).join('')}</div>`;
+    if(team.length)h+=`<div class="vend alt"><div class="note">${esc(team[0][1]||'Team')} – support on the ground</div>${team.map(([n,r,p])=>`<div class="row" style="justify-content:space-between"><div><b style="font-size:19px">${esc(n)}</b> <span>${esc(p)}</span>${odd(p)?' <span class="warn">(number to confirm)</span>':''}</div>${btns(n,p)}</div>`).join('')}</div>`;
     h+=stayPanel();if(h){$('#main').insertAdjacentHTML('afterbegin',h);wireStay()}}
   autoPublish(P);
 }
@@ -455,7 +473,7 @@ function rPlan(P){
     <div class="kpi"><b>${d.guests}</b>guests moved</div>
   </div>
   ${dedTxt}
-  ${short>0?`<p class="warn">Book ${short} more cab${short>1?'s':''} for ${nice(d.date)}, or move some guests to shared trips.</p>`:''}
+  ${short>0?`<p class="warn">${ico('warn')}Book ${short} more cab${short>1?'s':''} for ${nice(d.date)}, or move some guests to shared trips.</p>`:''}
   ${idleCabs.length?`<p class="note">Free all day on ${nice(d.date)}: ${idleCabs.map(x=>esc(x.number+' · '+x.driver)).join(', ')}. Keep them on standby at the venue or release them.</p>`:''}
   <p class="note" id="pubst">${LIVE?'Updating drivers…':'Demo mode: open a driver link from Cabs & drivers to see the driver screen.'}</p>
   <h2>Cab timeline</h2>
@@ -465,7 +483,7 @@ function rPlan(P){
      return dh+`<div class="bar ${t.arr?'A':'D'}" style="left:${pct(t.pick)};width:${wid(t.end-t.pick)}" title="${esc(hm(new Date(t.pick))+' '+pname(t.from)+' → '+pname(t.to)+': '+guestLine(t))}">${hm(new Date(t.pick))} ${esc(t.arr?'Pickup':'Drop')}</div>`}).join('')}</div></div>`).join('')}
   </div><p class="note">Blue = station pickup to hotel. Pink = hotel to station drop. Brown line = empty run to the next pickup.</p></div>
   <h2>Trips on ${nice(d.date)}</h2>
-  <div class="row" style="margin-bottom:8px"><button class="sm" id="copyday">Copy day sheet</button></div>
+  <div class="row" style="margin-bottom:8px"><button class="sm" id="copyday">${ico('copy')}Copy day sheet</button></div>
   <table class="stack"><thead><tr><th>Leave</th><th>From → To</th><th>Guests</th><th>Ticket</th><th>Cab</th><th>Status</th></tr></thead><tbody>
   ${d.trips.map(t=>{const ts=tstate(t.id);return `<tr><td><b>${hm(new Date(t.pick))}</b><div class="note">${t.tr} min drive</div></td>
    <td>${esc(pname(t.from))} → ${esc(pname(t.to))}</td><td>${esc(guestLine(t))}<div class="note">${t.pax} pax</div></td>
@@ -484,7 +502,7 @@ function cabStatus(cid){const l=loc(cid);if(!l||!l.at)return 'off';const s=(Date
 function rMap(){
   const m=$('#main');
   m.innerHTML=`<div class="live"><div><div id="map" role="region" aria-label="Map of cabs"></div>
-   <div class="form" style="margin-top:12px"><label>Find nearest cab to<select id="near">${S.places.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><button id="nearbtn">Find</button></div><div id="nearres"></div></div>
+   <div class="form" style="margin-top:12px"><label>Find nearest cab to<select id="near">${S.places.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><button id="nearbtn">${ico('find')}Find</button></div><div id="nearres"></div></div>
    <div class="cablist" id="cablist"></div></div>`;
   if(!window.L){$('#map').textContent='Map library did not load. Check internet.';}
   else{
@@ -503,15 +521,15 @@ function rMap(){
       return `<div class="cab"><div class="row"><span class="dot ${st}"></span><b>${esc(x.number)}</b><span class="note">${esc(x.driver)} · ${esc(x.kind)} ${esc(x.seats)} seats</span></div>
       <div class="note">GPS ${esc(ago(l?.at))}${l?.speed?` · ${Math.round(l.speed*3.6)} km/h`:''}</div>
       <div>${n?`Next: <b>${hm(new Date(n.pick))}</b> ${esc(pname(n.from))} → ${esc(pname(n.to))}`:'<span class="note">No more trips planned</span>'}</div>
-      ${msg?`<div class="note">Last instruction: “${esc(msg.text)}” ${msg.ack_at?'✓ seen':'(not yet seen)'}</div>`:''}
-      <div class="row" style="margin-top:6px"><button class="sm" data-send="${x.id}">Send to…</button>${x.phone?`<a href="tel:${esc(tel(x.phone))}">Call ${esc(x.phone)}</a>`:''}${l&&num(l.lat)?`<button class="sm" data-zoom="${x.id}">Show</button>`:''}</div></div>`}).join('');
+      ${msg?`<div class="note">Last instruction: “${esc(msg.text)}” ${msg.ack_at?ico('check')+'seen':'(not yet seen)'}</div>`:''}
+      <div class="row" style="margin-top:6px"><button class="sm" data-send="${x.id}">${ico('send')}Send to…</button>${x.phone?`<a class="btn sm" href="tel:${esc(tel(x.phone))}">${ico('call')}${esc(x.phone)}</a>`:''}${l&&num(l.lat)?`<button class="sm" data-zoom="${x.id}">${ico('show')}Show</button>`:''}</div></div>`}).join('');
     $('#cablist').querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>sendTo(b.dataset.send));
     $('#cablist').querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{const l=loc(b.dataset.zoom);mapObj&&mapObj.setView([+l.lat,+l.lng],15)});
   };
   draw();
   $('#nearbtn').onclick=()=>{const p=place($('#near').value);if(!p||!num(p.lat)){$('#nearres').textContent='This place has no map position. Add it in Places.';return}
     const list=S.cabs.map(x=>{const l=loc(x.id);return {x,l,km:l&&num(l.lat)?hav({lat:+l.lat,lng:+l.lng},{lat:+p.lat,lng:+p.lng}):null,n:nextTrip(x.id)}}).filter(r=>r.km!=null).sort((a,b)=>a.km-b.km);
-    $('#nearres').innerHTML=`<table class="stack" style="margin-top:10px"><thead><tr><th>Cab</th><th>Distance</th><th>Next trip</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.x.number+' · '+r.x.driver)}</td><td>${r.km.toFixed(1)} km · ~${Math.round(r.km*1.35/cfg().speed*60)} min</td><td>${r.n?hm(new Date(r.n.pick))+' '+esc(pname(r.n.from)):'Free'}</td><td><button class="sm" data-send2="${r.x.id}">Send here</button></td></tr>`).join('')}</tbody></table>`;
+    $('#nearres').innerHTML=`<table class="stack" style="margin-top:10px"><thead><tr><th>Cab</th><th>Distance</th><th>Next trip</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.x.number+' · '+r.x.driver)}</td><td>${r.km.toFixed(1)} km · ~${Math.round(r.km*1.35/cfg().speed*60)} min</td><td>${r.n?hm(new Date(r.n.pick))+' '+esc(pname(r.n.from)):'Free'}</td><td><button class="sm" data-send2="${r.x.id}">${ico('send')}Send here</button></td></tr>`).join('')}</tbody></table>`;
     $('#nearres').querySelectorAll('[data-send2]').forEach(b=>b.onclick=()=>sendTo(b.dataset.send2,p.id));
   };
   poll=setInterval(async()=>{if(document.hidden)return;if(!LIVE)jiggle();if(await refresh())draw()},LIVE?15000:5000);
@@ -522,13 +540,13 @@ function sendTo(cid,pid){
   dl.innerHTML=`<form method="dialog" id="sf" style="display:grid;gap:10px"><h3>Send ${esc(x.number)} (${esc(x.driver)})</h3>
    <label>Go to<select id="sfp">${S.places.map(p=>`<option value="${p.id}" ${p.id===pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
    <label>Instruction<input id="sft" value="Please reach by "></label>
-   <div class="row"><button class="pri" value="ok">Send to driver</button><button value="x" formnovalidate>Cancel</button></div>
+   <div class="row"><button class="pri" value="ok">${ico('send')}Send to driver</button><button value="x" formnovalidate>Cancel</button></div>
    <p class="note">The driver sees this on top of the app with a navigate button.${x.phone?' A WhatsApp copy opens too.':''}</p></form>`;
   dl.showModal();
   $('#sf').onsubmit=async e=>{e.preventDefault();if(e.submitter?.value!=='ok'){dl.close();return}
     const p=place($('#sfp').value),text=$('#sft').value.trim()+' – '+(p?.name||'');
     try{await api.upsert('messages',{id:cid,text,place_id:p?.id||null,lat:p?.lat??null,lng:p?.lng??null,at:new Date().toISOString(),ack_at:null});await refresh();render();
-      dl.innerHTML=`<p><b>Sent to ${esc(x.driver)}.</b> It shows on top of the driver screen.</p><div class="row">${x.phone?`<a class="badge" style="padding:10px 14px" href="${esc(wa(x.phone,text+(p&&num(p.lat)?'\n'+nav(p.lat,p.lng):'')))}" target="_blank" rel="noopener">Also send on WhatsApp</a>`:''}<button id="dx">Close</button></div>`;$('#dx').onclick=()=>dl.close()}catch(err){toast(err.message)}};
+      dl.innerHTML=`<p><b>Sent to ${esc(x.driver)}.</b> It shows on top of the driver screen.</p><div class="row">${x.phone?`<a class="btn" href="${esc(wa(x.phone,text+(p&&num(p.lat)?'\n'+nav(p.lat,p.lng):'')))}" target="_blank" rel="noopener">${ico('wa')}Also send on WhatsApp</a>`:''}<button id="dx">Close</button></div>`;$('#dx').onclick=()=>dl.close()}catch(err){toast(err.message)}};
 }
 /* generic CRUD tab */
 function crud(table,fields,cols,opts={}){
@@ -539,7 +557,7 @@ function crud(table,fields,cols,opts={}){
   const draw=()=>{
     const list=opts.filter?items.filter(opts.filter):items;
     m.innerHTML=(opts.head||'')+form()+(opts.mid||'')+`<h2>${list.length} ${opts.noun||'rows'}</h2><table class="stack"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}<th></th></tr></thead><tbody>
-    ${list.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}<td><div class="row"><button class="sm" data-e="${r.id}">Edit</button><button class="sm" data-d="${r.id}">Delete</button></div></td></tr>`).join('')}</tbody></table>`+(opts.foot||'');
+    ${list.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}<td><div class="row"><button class="sm" data-e="${r.id}">${ico('edit')}Edit</button><button class="sm" data-d="${r.id}">${ico('del')}Delete</button></div></td></tr>`).join('')}</tbody></table>`+(opts.foot||'');
     $('#cf').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),row={...(edit||{}),id:edit?.id||uid()};
       for(const f of fields){let v=fd.get(f.k);if(f.t==='number')v=v===''?null:+v;row[f.k]=v}
       if(opts.prep)opts.prep(row);
@@ -560,8 +578,8 @@ function rTickets(){
     {k:'dir',l:'Type',o:['Arrival','Departure']},{k:'mode',l:'By',o:['Train','Flight']},{k:'ref',l:'Train / flight no.',ph:'12343 or 6E 6721'},
     {k:'station',l:'Station / airport',o:stations},{k:'stay',l:'Hotel / venue',o:stays},{k:'date',l:'Date',t:'date',req:1},{k:'time',l:'Arrival or departure time',t:'time',req:1},{k:'notes',l:'Notes'}],
     [['Guest',r=>`<b>${esc(r.guest)}</b><div class="note">${esc(r.pax)} pax ${r.phone?'· '+esc(r.phone):''}</div>`],['Type',r=>esc(r.dir+' · '+r.mode+' '+(r.ref||''))],
-     ['When',r=>esc(nice(r.date)+' '+(r.time||'time TBC'))],['Route',r=>esc(r.dir==='Departure'?pname(r.stay)+' → '+pname(r.station):pname(r.station)+' → '+pname(r.stay))],['Guests on ticket',r=>{const ids=idsOf(r.guest_id),gs=ids.map(id=>(S.guests||[]).find(g=>g.id===id)).filter(Boolean);return `${gs.length?`<div class="note">${gs.map(g=>esc(g.name)).join('<br>')}</div>`:'<span class="note">None linked</span>'}<button class="sm" data-tg="${esc(r.id)}" style="margin-top:4px">Link guests</button>`}],['File',r=>r.doc_id?`<button class="sm" data-view="${esc(r.doc_id)}">View ticket</button>`:'<span class="note">—</span>']],
-    {noun:'tickets',head:'<div class="row" style="margin-bottom:10px"><button class="pri" id="tkup">Upload tickets (PDF / screenshots)</button></div><p class="note">Upload ticket files above, or enter each guest party’s train or flight once. Times are the scheduled arrival (for pickups) or departure (for drops). The plan updates instantly.</p>',
+     ['When',r=>esc(nice(r.date)+' '+(r.time||'time TBC'))],['Route',r=>esc(r.dir==='Departure'?pname(r.stay)+' → '+pname(r.station):pname(r.station)+' → '+pname(r.stay))],['Guests on ticket',r=>{const ids=idsOf(r.guest_id),gs=ids.map(id=>(S.guests||[]).find(g=>g.id===id)).filter(Boolean);return `${gs.length?`<div class="note">${gs.map(g=>esc(g.name)).join('<br>')}</div>`:'<span class="note">None linked</span>'}<button class="sm" data-tg="${esc(r.id)}" style="margin-top:4px">${ico('link')}Link guests</button>`}],['File',r=>r.doc_id?`<button class="sm" data-view="${esc(r.doc_id)}">${ico('show')}View ticket</button>`:'<span class="note">—</span>']],
+    {noun:'tickets',head:'<div class="row" style="margin-bottom:10px"><button class="pri" id="tkup">'+ico('upload')+'Upload tickets (PDF / screenshots)</button></div><p class="note">Upload ticket files above, or enter each guest party’s train or flight once. Times are the scheduled arrival (for pickups) or departure (for drops). The plan updates instantly.</p>',
      mid:`<details style="margin-top:12px"><summary>Bulk add: paste from Excel / Google Sheets</summary><p class="note">One ticket per line, columns in this order (comma or tab separated):<br>Guest, People, Phone, Arrival/Departure, Train/Flight, Number, Station name, Hotel name, Date (YYYY-MM-DD or DD-MM-YYYY), Time (HH:MM)</p>
        <textarea id="bulk" placeholder="Sharma family, 4, 98xxxxxxxx, Arrival, Train, 12343, NJP Railway Station, Guest hotel 1, 22-01-2027, 08:05"></textarea><button id="bulkbtn" style="margin-top:8px">Import lines</button><div id="bulkres" class="note"></div></details>`,
      after:draw=>{$('#tkup').onclick=bulkTickets;document.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const r=S.travels.find(x=>x.id===b.dataset.tg);pickGuests('Guests on '+(r.ref||r.mode)+' · '+nice(r.date||''),idsOf(r.guest_id),async ids=>{await api.upsert('travels',{...r,guest_id:ids.join(',')||null});if(r.doc_id)await linkDoc(r.doc_id,ids)})});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>viewDoc(b.dataset.view));$('#bulkbtn').onclick=async()=>{const lines=$('#bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean);let ok=0,bad=[];
@@ -577,7 +595,7 @@ function rCabs(){
   crud('cabs',[{k:'number',l:'Cab number',req:1,ph:'WB 74 A 1234'},{k:'driver',l:'Driver name',req:1},{k:'phone',l:'Driver phone',t:'tel'},{k:'kind',l:'Vehicle',ph:'Innova / Dzire'},
     {k:'seats',l:'Guest seats',t:'number',d:4},{k:'dates',l:'Booked dates (blank = all)',ph:'2026-12-18, 2026-12-19'},{k:'dedicated',l:'Dedicated to (blank = pickup/drop pool)',ph:'e.g. Ajit Agarwal family'}],
     [['Cab',r=>`<b>${esc(r.number)}</b><div class="note">${esc(r.kind)} · ${esc(r.seats)} seats</div>`],['Driver',r=>esc(r.driver)+(r.phone?`<div class="note">${esc(r.phone)}</div>`:'')],
-     ['Dates',r=>esc(r.dates||'All event days')+(r.dedicated?`<div class="note">Dedicated: ${esc(r.dedicated)}</div>`:'')],['Driver app link',r=>`<div class="row"><button class="sm" data-copy="${esc(r.id)}">Copy link</button>${r.phone?`<a href="${esc(wa(r.phone,'Namaste '+r.driver+'. Please open this link on your phone for '+cfg().event+' cab duty, tap START DUTY and keep it open: '+link(r)))}" target="_blank" rel="noopener">WhatsApp it</a>`:''}<a href="${esc(link(r))}" target="_blank" rel="noopener">Open</a></div>`]],
+     ['Dates',r=>esc(r.dates||'All event days')+(r.dedicated?`<div class="note">Dedicated: ${esc(r.dedicated)}</div>`:'')],['Driver app link',r=>`<div class="row"><button class="sm" data-copy="${esc(r.id)}">${ico('copy')}Copy link</button>${r.phone?`<a class="btn sm" href="${esc(wa(r.phone,'Namaste '+r.driver+'. Please open this link on your phone for '+cfg().event+' cab duty, tap START DUTY and keep it open: '+link(r)))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp it</a>`:''}<a class="btn sm" href="${esc(link(r))}" target="_blank" rel="noopener">${ico('open')}Open</a></div>`]],
     {noun:'cabs',head:'<p class="note">Each driver gets a private link. It opens the driver screen: live GPS sharing, their trips, and your instructions. No app install needed.</p>',
      prep:r=>{if(!r.token)r.token='d'+uid()},
      after:()=>document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const x=cab(b.dataset.copy);navigator.clipboard.writeText(link(x)).then(()=>toast('Link copied'),()=>toast(link(x)))})});
@@ -629,18 +647,18 @@ function roomNights(){
 }
 function roomTable(){const R=roomNights();if(!R.nights.length)return '';
   return `<h2>Rooms per night</h2><div class="scroll"><table><thead><tr><th>Hotel</th>${R.nights.map(n=>`<th>${esc(nice(n))}</th>`).join('')}</tr></thead><tbody>${R.hotels.map(h=>`<tr><td><b>${esc(pname(h)!=='—'?pname(h):h)}</b></td>${R.nights.map(n=>{const c=R.cell(h,n);if(c.booked==null)return `<td>${c.used?c.used+' allotted':'—'}</td>`;const v=c.booked-c.used;
-   return `<td><b>${c.booked}</b> booked<div class="note">${c.used} allotted</div>${v>0?`<div class="warn">${v} vacant / to allot</div>`:v<0?`<div class="warn">${-v} more than booked – check</div>`:'<div class="note">full ✓</div>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+   return `<td><b>${c.booked}</b> booked<div class="note">${c.used} allotted</div>${v>0?`<div class="warn">${v} vacant / to allot</div>`:v<0?`<div class="warn">${-v} more than booked – check</div>`:'<div class="note">'+ico('check')+'full</div>'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
 function rRooming(){
   const m=$('#main'),G=S.guests||[],hn=pname(rh)!=='—'?pname(rh).replace(/\s*\(.*\)/,''):rh;
   const rows=[];for(const g of G){if(g.hotel===rh)rows.push({g,s:1,room:g.room,act:g.actual_room,ci:g.checked_in,a:g.checkin,b:g.checkout});if(g.hotel2===rh)rows.push({g,s:2,room:g.room2,act:g.actual_room2,ci:g.checked_in2,a:g.checkin2,b:g.checkout2})}
   rows.sort((x,y)=>String(x.room||'zz').localeCompare(String(y.room||'zz'),undefined,{numeric:true})||String(x.a).localeCompare(String(y.a)));
   const done=rows.filter(r=>r.ci).length,got=rows.filter(r=>r.act).length;
   const sd=d=>d?nice(d):'—';
-  m.innerHTML=`<div class="row" style="justify-content:space-between"><button id="rback">← All guests</button><div class="row">${hotelBtns()}</div></div>
+  m.innerHTML=`<div class="row" style="justify-content:space-between"><button id="rback">${ico('back')}All guests</button><div class="row">${hotelBtns()}</div></div>
   <h2>${esc(hn)} – rooming list</h2>
   <div class="kpis"><div class="kpi"><b>${rows.length}</b>families / rooms</div><div class="kpi"><b>${got}</b>actual rooms given</div><div class="kpi ${done<rows.length?'':''}"><b>${done}</b>checked in</div></div>
   <p class="note">Type the actual room number the hotel gives at check-in and tick <b>Checked in</b>. It saves straight away and every planner sees it.</p>
-  <div class="row" style="margin-bottom:10px"><button id="rcopy">Copy list for hotel desk / WhatsApp</button></div>
+  <div class="row" style="margin-bottom:10px"><button id="rcopy">${ico('copy')}Copy list for hotel desk / WhatsApp</button></div>
   <table class="stack"><thead><tr><th>Guest</th><th>Stay</th><th>Tentative room</th><th>Actual room</th><th>Checked in</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr><td><b>${esc(r.g.name)}</b><div class="note">${need(r.g)} people${r.g.phone?' · '+esc(firstPhone(r.g.phone)):''}</div></td><td>${esc(sd(r.a))} → ${esc(sd(r.b))}</td><td>${esc(r.room||'—')}</td>
    <td><input data-act="${i}" value="${esc(r.act||'')}" placeholder="e.g. 204" style="max-width:9em"></td>
@@ -662,19 +680,19 @@ function stayPanel(){const R=roomNights();const hs=R.hotels.filter(h=>R.nights.s
   if(!hs.includes(sh))sh=hs[0];const ns=R.nights.filter(n=>R.cell(sh,n).used||R.cell(sh,n).booked);if(!ns.includes(sn))sn=ns[0];
   const nx=n=>{const d=new Date(n+'T00:00');d.setDate(d.getDate()+1);return ymd(d)},dm=n=>new Date(n+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
   const rows=stayRows(sh,sn),c=R.cell(sh,sn),ppl=rows.reduce((a,r)=>a+need(r.g),0),v=c.booked==null?null:c.booked-c.used;
-  return `<div id="stayp" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px"><h2 style="margin-top:0">Who is staying where</h2><p class="note" style="margin-top:-6px">Ordered by room. Tap a hotel, then a night.</p>
-  <div class="row" style="margin-bottom:8px">${hs.map(h=>`<button class="${h===sh?'pri':''}" data-sh="${esc(h)}">🏨 ${esc(hShort(h))}</button>`).join('')}</div>
-  <div class="row" style="margin-bottom:10px">${ns.map(n=>`<button class="${n===sn?'pri':''}" data-sn="${n}" style="padding:6px 12px;min-height:0;font-size:15px">${esc(dm(n))}<span style="display:block;font-size:11px;opacity:.75">night</span></button>`).join('')}</div>
-  <div style="font-size:16px;margin:4px 0"><b>${rows.length}</b> rooms in use · <b>${ppl}</b> guests${c.booked!=null?` · <b>${c.booked}</b> booked · ${v>0?`<span class="warn">${v} vacant</span>`:v<0?`<span class="warn">${-v} over booking – check</span>`:'full ✓'}`:''}</div>
-  <div class="row" style="margin:8px 0"><button id="scopy">Copy list</button><button id="sfull">Enter actual rooms</button></div>
-  ${rows.length?`<div style="display:grid;gap:6px">${rows.map(r=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:6px"><div style="min-width:4.2em;text-align:center"><b style="font-size:17px">${esc(r.act||r.room||'TBA')}</b><div class="note" style="font-size:11px">${r.act?'actual':r.room?'tentative':'to allot'}</div></div><div style="flex:1"><b>${esc(r.g.name)}</b> <span class="note">· ${need(r.g)} pax${r.a===sn?' · arrives':''}${r.b===nx(sn)?' · leaves '+esc(dm(r.b)):''}</span>${r.g.phone?` <a class="note" href="tel:${esc(tel(firstPhone(r.g.phone)))}">📞</a>`:''}</div><div>${r.ci?'✅':''}</div></div>`).join('')}</div>`:'<p class="note">Nobody allotted to this hotel for this night yet.</p>'}</div>`}
+  return `<div id="stayp" class="panel"><h2 style="margin-top:0">Who is staying where</h2><p class="note" style="margin-top:-6px">Ordered by room. Tap a hotel, then a night.</p>
+  <div class="row" style="margin-bottom:8px">${hs.map(h=>`<button class="tog${h===sh?' on':''}" aria-pressed="${h===sh}" data-sh="${esc(h)}">${ico('hotel')}${esc(hShort(h))}</button>`).join('')}</div>
+  <div class="row" style="margin-bottom:10px">${ns.map(n=>`<button class="tog night${n===sn?' on':''}" aria-pressed="${n===sn}" data-sn="${n}">${esc(dm(n))}<span>night</span></button>`).join('')}</div>
+  <div style="font-size:16px;margin:4px 0"><b>${rows.length}</b> rooms in use · <b>${ppl}</b> guests${c.booked!=null?` · <b>${c.booked}</b> booked · ${v>0?`<span class="warn">${v} vacant</span>`:v<0?`<span class="warn">${-v} over booking – check</span>`:ico('check')+'full'}`:''}</div>
+  <div class="row" style="margin:8px 0"><button id="scopy">${ico('copy')}Copy list</button><button id="sfull">${ico('edit')}Enter actual rooms</button></div>
+  ${rows.length?`<div style="display:grid;gap:6px">${rows.map(r=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:6px"><div style="min-width:4.2em;text-align:center"><b style="font-size:17px">${esc(r.act||r.room||'TBA')}</b><div class="note" style="font-size:11px">${r.act?'actual':r.room?'tentative':'to allot'}</div></div><div style="flex:1"><b>${esc(r.g.name)}</b> <span class="note">· ${need(r.g)} pax${r.a===sn?' · arrives':''}${r.b===nx(sn)?' · leaves '+esc(dm(r.b)):''}</span>${r.g.phone?`<a class="icall" href="tel:${esc(tel(firstPhone(r.g.phone)))}" aria-label="Call ${esc(r.g.name)}">${ico('call')}</a>`:''}</div><div>${r.ci?`<span class="ok-i" title="Checked in">${ico('checkin')}</span>`:''}</div></div>`).join('')}</div>`:'<p class="note">Nobody allotted to this hotel for this night yet.</p>'}</div>`}
 function wireStay(){const p=$('#stayp');if(!p)return;
   p.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{sh=b.dataset.sh;sn='';render()});
   p.querySelectorAll('[data-sn]').forEach(b=>b.onclick=()=>{sn=b.dataset.sn;render()});
   $('#sfull').onclick=()=>{rh=sh;tab='guests';history.replaceState(null,'','#guests');render()};
   $('#scopy').onclick=()=>{const rows=stayRows(sh,sn);const t=hShort(sh)+' – night of '+nice(sn)+' ('+cfg().event+')\n'+rows.map(r=>`Room ${r.act||r.room||'TBA'}${!r.act&&r.room?' (tentative)':''} – ${r.g.name} – ${need(r.g)} pax`).join('\n')+'\nTotal: '+rows.length+' rooms, '+rows.reduce((a,r)=>a+need(r.g),0)+' guests';
     navigator.clipboard.writeText(t).then(()=>toast('Copied – paste into WhatsApp'),()=>toast('Copy blocked'))}}
-const hotelBtns=()=>{const hs=[...new Set((S.guests||[]).flatMap(g=>[g.hotel,g.hotel2]).filter(Boolean))];return hs.map(h=>`<button class="${rh===h?'pri':''}" data-rh="${esc(h)}">${esc((pname(h)!=='—'?pname(h):h).replace(/\s*\(.*\)/,'').replace(/^The\s+/,'').replace(/\s+Hotel.*|,.*$/,''))} rooms</button>`).join('')};
+const hotelBtns=()=>{const hs=[...new Set((S.guests||[]).flatMap(g=>[g.hotel,g.hotel2]).filter(Boolean))];return hs.map(h=>`<button class="tog${rh===h?' on':''}" aria-pressed="${rh===h}" data-rh="${esc(h)}">${ico('hotel')}${esc((pname(h)!=='—'?pname(h):h).replace(/\s*\(.*\)/,'').replace(/^The\s+/,'').replace(/\s+Hotel.*|,.*$/,''))} rooms</button>`).join('')};
 const wireHotelBtns=()=>document.querySelectorAll('[data-rh]').forEach(b=>b.onclick=()=>{rh=b.dataset.rh;rRooming()});
 function rGuests(){
   if(rh)return rRooming();
@@ -687,16 +705,16 @@ function rGuests(){
   <div class="form" style="margin-top:14px"><label>Search<input id="gq" value="${esc(gq)}" placeholder="Name, phone or room"></label>
    <label>Show<select id="gf">${[['all','Everyone'],['missing','ID missing'],['done','ID complete'],['noticket','No ticket uploaded']].map(([v,t])=>`<option value="${v}" ${gf===v?'selected':''}>${t}</option>`).join('')}</select></label>
    <label>Hotel<select id="gh"><option value="all">All hotels</option>${hotels.map(h=>`<option value="${esc(h)}" ${gh===h?'selected':''}>${esc(pname(h)!=='—'?pname(h):h)}</option>`).join('')}</select></label>
-   <div class="row"><button class="pri" id="gbulk">Upload IDs (many at once)</button><button id="gadd">Add guest</button>${missing.length?'<button id="gcopy">Copy missing-ID list</button>':''}</div></div>
+   <div class="row"><button class="pri" id="gbulk">${ico('upload')}Upload IDs (many at once)</button><button id="gadd">${ico('add')}Add guest</button>${missing.length?'<button id="gcopy">'+ico('copy')+'Copy missing-ID list</button>':''}</div></div>
   <h2>${list.length} shown</h2>
   <table class="stack"><thead><tr><th>Guest</th><th>Hotel · room</th><th>Stay</th><th>ID proof</th><th>Tickets</th><th></th></tr></thead><tbody>
   ${list.map(g=>{const ds=gdocs(g.id),ids=ds.filter(d=>isId(d.kind)),tks=ds.filter(d=>!isId(d.kind)),n=need(g),ok=ids.length>=n;
    return `<tr><td><b>${esc(g.name)}</b><div class="note">${esc(g.phone||'')}${n>1?' · '+n+' people':''}</div>${g.notes?`<div class="note">${esc(g.notes)}</div>`:''}</td>
-   <td>${esc(pname(g.hotel)!=='—'?pname(g.hotel):(g.hotel||'—'))}<div><b>${esc(g.room||'')}</b>${g.actual_room?` → room ${esc(g.actual_room)}`:''}${g.checked_in?' ✓':''}</div></td>
+   <td>${esc(pname(g.hotel)!=='—'?pname(g.hotel):(g.hotel||'—'))}<div><b>${esc(g.room||'')}</b>${g.actual_room?` → room ${esc(g.actual_room)}`:''}${g.checked_in?`<span class="ok-i" title="Checked in">${ico('checkin')}</span>`:''}</div></td>
    <td>${g.checkin?esc(nice(g.checkin)):'—'} → ${g.checkout?esc(nice(g.checkout)):'—'}${g.hotel2?`<div class="note">then ${esc(pname(g.hotel2)!=='—'?pname(g.hotel2):g.hotel2)}${g.room2?' '+esc(g.room2):''}: ${g.checkin2?esc(nice(g.checkin2)):'—'} → ${g.checkout2?esc(nice(g.checkout2)):'—'}</div>`:''}</td>
-   <td><span class="st ${ok?'done':'onboard'}">${ok?'Complete':'Missing'} ${ids.length}/${n}</span><div class="row" style="margin-top:4px">${ids.map(d=>`<button class="sm" data-view="${esc(d.id)}">${esc(kname(d.kind))}</button>`).join('')}</div></td>
+   <td><span class="st ${ok?'done':'miss'}">${ok?'Complete':'Missing'} ${ids.length}/${n}</span><div class="row" style="margin-top:4px">${ids.map(d=>`<button class="sm" data-view="${esc(d.id)}">${esc(kname(d.kind))}</button>`).join('')}</div></td>
    <td><div class="row">${tks.map(d=>`<button class="sm" data-view="${esc(d.id)}">${esc(kname(d.kind))}</button>`).join('')||'<span class="note">—</span>'}</div></td>
-   <td><div class="row"><button class="sm pri" data-up="${esc(g.id)}">Upload</button><button class="sm" data-ge="${esc(g.id)}">Edit</button>${!ok&&g.phone?`<a href="${esc(wa(firstPhone(g.phone),'Namaste '+g.name+'! For your stay'+(g.hotel?' at '+(pname(g.hotel)!=='—'?pname(g.hotel):g.hotel):'')+' for '+cfg().event+', please send a clear photo of your Aadhaar card (or Voter ID, or passport for international guests) for each person, on WhatsApp to this number. Thank you!'))}" target="_blank" rel="noopener">Ask on WhatsApp</a>`:''}</div></td></tr>`}).join('')}
+   <td><div class="row"><button class="sm pri" data-up="${esc(g.id)}">${ico('upload')}Upload</button><button class="sm" data-ge="${esc(g.id)}">${ico('edit')}Edit</button>${!ok&&g.phone?`<a class="btn sm" href="${esc(wa(firstPhone(g.phone),'Namaste '+g.name+'! For your stay'+(g.hotel?' at '+(pname(g.hotel)!=='—'?pname(g.hotel):g.hotel):'')+' for '+cfg().event+', please send a clear photo of your Aadhaar card (or Voter ID, or passport for international guests) for each person, on WhatsApp to this number. Thank you!'))}" target="_blank" rel="noopener">${ico('wa')}Ask on WhatsApp</a>`:''}</div></td></tr>`}).join('')}
   </tbody></table>
   <p class="note">ID photos and tickets are stored privately in your database and open only after signing in. Large photos are shrunk before upload.</p>`;
   const rr=()=>{const pos=$('#gq').selectionStart;rGuests();const q=$('#gq');q.focus();q.setSelectionRange(pos,pos)};
@@ -737,7 +755,7 @@ function uploadBox(g){
   const dl=$('#dlg');
   dl.innerHTML=`<div style="display:grid;gap:10px"><h3>Upload for ${esc(g.name)}</h3>
    <label>What is it<select id="uk">${IDK.map(([k,t])=>`<option value="${k}" ${k===(idCount(g)<need(g)?'aadhaar':'ticket')?'selected':''}>${t}</option>`).join('')}</select></label>
-   <div class="pickrow"><label class="pickbtn">📷 Photos / gallery<input class="ufin" type="file" accept="image/*" multiple></label><label class="pickbtn">📄 PDF / Files<input class="ufin" type="file" accept="application/pdf,image/*,.pdf" multiple></label></div>
+   <div class="pickrow"><label class="pickbtn">${ico('photo')}Photos / gallery<input class="ufin" type="file" accept="image/*" multiple></label><label class="pickbtn">${ico('pdf')}PDF / Files<input class="ufin" type="file" accept="application/pdf,image/*,.pdf" multiple></label></div>
    <div id="upz" tabindex="0" style="border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center" class="note">Or copy an image in WhatsApp Web and press Ctrl+V / Cmd+V here</div>
    <div id="ust" class="note"></div><div class="row"><button id="ux">Close</button></div></div>`;
   dl.showModal();$('#ux').onclick=()=>{dl.close();render()};
@@ -832,7 +850,7 @@ function bulkShell(title,help,kindIds){
   const dl=$('#dlg');dl.classList.add('wide');
   dl.innerHTML=`<div style="display:grid;gap:10px"><div class="row" style="justify-content:space-between"><h3>${title}</h3><button id="bx">Close</button></div>
    <p class="note" style="margin:0">${help}</p>
-   <div class="pickrow"><label class="pickbtn">📷 Photos / gallery<input class="bfin" type="file" accept="image/*" multiple></label><label class="pickbtn">📄 PDF / Files<input class="bfin" type="file" accept="application/pdf,image/*,.pdf" multiple></label></div>
+   <div class="pickrow"><label class="pickbtn">${ico('photo')}Photos / gallery<input class="bfin" type="file" accept="image/*" multiple></label><label class="pickbtn">${ico('pdf')}PDF / Files<input class="bfin" type="file" accept="application/pdf,image/*,.pdf" multiple></label></div>
    <div id="bl" style="display:grid;gap:10px"></div>
    <div class="row" id="bfoot" hidden><button class="pri" id="bs">Save all</button><span id="bst" class="note"></span></div></div>`;
   dl.showModal();dl.onclose=()=>{dl.classList.remove('wide');dl.onclose=null};
@@ -856,7 +874,7 @@ function bulkIds(){
   const draw=()=>{const L=$('#bl');if(!L)return;
     L.innerHTML=items.map((it,n)=>`<div class="bi" data-k="${it.key}">${thumbHtml(it)}<div style="display:grid;gap:6px">
       <div class="note">${esc(it.fname)} · <span class="${/Saved/.test(it.status)?'':/Not sure|choose|Cannot|Could not|locked/i.test(it.status)?'warn':''}">${esc(it.status)}</span></div>
-      ${it.bad?'':`<div class="row"><select data-g="${n}" style="flex:2 1 220px" ${it.saved?'disabled':''}>${guestOpts(it.gid)}</select><select data-kd="${n}" style="flex:1 1 120px" ${it.saved?'disabled':''}>${IDK.filter(x=>isId(x[0])||x[0]==='other').map(([k,t])=>`<option value="${k}" ${(it.kind||'aadhaar')===k?'selected':''}>${t}</option>`).join('')}</select>${it.saved?`<button class="sm" data-undo="${n}">Wrong guest? Change</button>`:`<button class="sm" data-rm="${n}" aria-label="Remove">✕</button>`}</div>`}</div></div>`).join('');
+      ${it.bad?'':`<div class="row"><select data-g="${n}" style="flex:2 1 220px" ${it.saved?'disabled':''}>${guestOpts(it.gid)}</select><select data-kd="${n}" style="flex:1 1 120px" ${it.saved?'disabled':''}>${IDK.filter(x=>isId(x[0])||x[0]==='other').map(([k,t])=>`<option value="${k}" ${(it.kind||'aadhaar')===k?'selected':''}>${t}</option>`).join('')}</select>${it.saved?`<button class="sm" data-undo="${n}">Wrong guest? Change</button>`:`<button class="sm" data-rm="${n}" aria-label="Remove">${ico('close')}</button>`}</div>`}</div></div>`).join('');
     L.querySelectorAll('[data-undo]').forEach(b=>b.onclick=async()=>{const it=items[+b.dataset.undo];try{await api.del('guest_docs',it.docId);it.saved=false;it.touched=true;it.gid='';it.status='Removed – choose the right guest';await refresh();draw()}catch(e){toast(e.message)}});
     L.querySelectorAll('[data-g]').forEach(s=>s.onchange=()=>{const it=items[+s.dataset.g];it.gid=s.value;it.touched=true;it.status=s.value?'Guest chosen':'Choose guest';foot()});
     L.querySelectorAll('[data-kd]').forEach(s=>s.onchange=()=>{const it=items[+s.dataset.kd];it.kind=s.value;it.ktouched=true});
@@ -901,7 +919,7 @@ function bulkTickets(){
         ${F(n,'date','Date',`<input data-f="${n}:date" type="date" value="${esc(v.date||'')}" ${dis}>`)}
         ${F(n,'time',v.dir==='Departure'?'Departure time':'Arrival time',`<input data-f="${n}:time" type="time" value="${esc(v.time||'')}" ${dis}>`)}
         ${F(n,'notes','Notes / PNR',`<input data-f="${n}:notes" value="${esc(v.notes||'')}" ${dis}>`)}
-        ${it.saved?'':`<button class="sm" data-rm="${n}" aria-label="Remove">✕</button>`}</div>`}</div></div>`}).join('');
+        ${it.saved?'':`<button class="sm" data-rm="${n}" aria-label="Remove">${ico('close')}</button>`}</div>`}</div></div>`}).join('');
     L.querySelectorAll('[data-f]').forEach(el=>{el.onchange=()=>{const[n,k]=el.dataset.f.split(':');const it=items[+n];it.v[k]=k==='pax'?(+el.value||1):el.value;
       if(k==='guest_id'&&el.value){const g=S.guests.find(x=>x.id===el.value);if(g){if(!it.v.guest)it.v.guest=g.name;if(g.hotel)it.v.stay=g.hotel}}
       if(k==='dir'||k==='guest_id'){status(it);draw()}else{status(it);foot()}}});
@@ -937,7 +955,7 @@ async function viewDoc(id){
     dl.innerHTML=`<div style="display:grid;gap:10px;min-width:min(80vw,600px)"><h3>${esc(kname(meta.kind))} · ${esc(g?.name||'')}</h3>
      ${d.mime.startsWith('image/')?`<img src="${url}" alt="${esc(kname(meta.kind))}" style="max-width:100%;max-height:65vh;object-fit:contain">`:`<iframe src="${url}" title="Document" style="width:100%;height:65vh;border:0"></iframe>`}
      <p class="note">Uploaded by ${esc(meta.uploaded_by||'—')} · ${esc(ago(meta.at))}</p>
-     <div class="row"><a class="badge" style="padding:10px 14px" href="${url}" download="${esc((g?.name||'doc')+' - '+kname(meta.kind)+(d.mime==='application/pdf'?'.pdf':'.jpg'))}">Download</a><button id="dsh">Link to more guests</button><button id="dd">Delete</button><button id="dx">Close</button></div></div>`;
+     <div class="row"><a class="btn" href="${url}" download="${esc((g?.name||'doc')+' - '+kname(meta.kind)+(d.mime==='application/pdf'?'.pdf':'.jpg'))}">${ico('download')}Download</a><button id="dsh">${ico('link')}Link to more guests</button><button id="dd">${ico('del')}Delete</button><button id="dx">Close</button></div></div>`;
     $('#dx').onclick=()=>{dl.close();URL.revokeObjectURL(url)};
     $('#dsh').onclick=()=>{URL.revokeObjectURL(url);const own=(S.guests||[]).some(x=>x.id===meta.guest_id)?[meta.guest_id]:[];pickGuests('Who is on this '+kname(meta.kind).toLowerCase()+'?',[...own,...idsOf(meta.also)],async ids=>{await api.docLink(id,ids.filter(x=>x!==meta.guest_id).join(','));const tr=(S.travels||[]).find(t=>t.doc_id===id);if(tr)await api.upsert('travels',{...tr,guest_id:ids.join(',')||null})})};
     $('#dd').onclick=()=>{dl.close();confirmBox('Delete this file?',async()=>{try{await api.del('guest_docs',id);await refresh();render()}catch(err){toast(err.message)}})};
@@ -1000,23 +1018,23 @@ async function startDriver(tok){
   const SL={reached:'At pickup',onboard:'Guests in cab',done:'Dropped'};
   const draw=()=>{if(!D)return;const c=D.cab,set={...DEF,...(D.settings?.data||{})},trips=(D.published?.trips||[]).slice().sort((a,b)=>a.pick-b.pick),ts=id=>(D.trip_state||[]).find(t=>t.id===id)||{};
     const today=ymd(new Date()),open=trips.filter(t=>ts(t.id).status!=='done'),done=trips.filter(t=>ts(t.id).status==='done');const m=D.message;
-    const ORDER=['reached','onboard','done'],NEXT={'':'reached',reached:'onboard',onboard:'done'},BTN={reached:'Reached pickup',onboard:'Guests in cab',done:'Dropped'};
+    const ORDER=['reached','onboard','done'],NEXT={'':'reached',reached:'onboard',onboard:'done'},BTN={reached:'Reached pickup',onboard:'Guests in cab',done:'Dropped'},BI={reached:'flag',onboard:'guests',done:'checkin'};
     $('#app').innerHTML=`<header class="drvh"><div class="top"><span class="plate">${esc(c.number)}</span><div class="who"><b>${esc(c.driver)}</b><span>${esc(set.event)}</span></div></div></header>
     <div class="drv">
-      ${m&&!m.ack_at?`<div class="msg" role="alert"><div class="msg-h">Message from the travel desk</div><p>${esc(m.text)}</p><div class="msg-a">${num(m.lat)?`<a class="msgnav" href="${nav(m.lat,m.lng)}" target="_blank" rel="noopener">Navigate</a>`:''}<button id="ack">OK, going</button></div></div>`:''}
+      ${m&&!m.ack_at?`<div class="msg" role="alert"><div class="msg-h">${ico('msg')}Message from the travel desk</div><p>${esc(m.text)}</p><div class="msg-a">${num(m.lat)?`<a class="msgnav" href="${nav(m.lat,m.lng)}" target="_blank" rel="noopener">${ico('nav')}Navigate</a>`:''}<button id="ack">${ico('check')}OK, going</button></div></div>`:''}
       <div class="gps" id="gps"></div>
-      ${watch==null?'<button class="big pri" id="start">START DUTY<small>Share location with the travel desk</small></button>':'<button class="big ghost" id="stop">End duty for today</button>'}
-      ${set.desk?`<a class="deskcall" href="tel:${esc(tel(set.desk))}">Call travel desk <span>${esc(set.desk)}</span></a>`:''}
+      ${watch==null?'<button class="big pri" id="start"><span class="bl">'+ico('duty')+'START DUTY</span><small>Share location with the travel desk</small></button>':'<button class="big ghost" id="stop"><span class="bl">'+ico('end')+'End duty for today</span></button>'}
+      ${set.desk?`<a class="deskcall" href="tel:${esc(tel(set.desk))}">${ico('call')}<b>Call travel desk</b><span>${esc(set.desk)}</span></a>`:''}
       <h2>Your trips${open.length?` <span class="count">${open.length}</span>`:''}</h2>
       ${open.length?open.map((t,i)=>{const s=ts(t.id).status||'',dest=s==='onboard'?t.to:t.from,d=new Date(t.pick),k=ORDER.indexOf(s),nx=NEXT[s]||'done',rest=ORDER.slice(ORDER.indexOf(nx)+1);
         return `<article class="trip${s?' is-'+esc(s):''}${i===0?' first':''}">
-        <div class="trip-top"><span class="badge">${t.date===today?'Today':esc(nice(t.date))}</span><span class="ttime">${hm(d)}</span><span class="pax">${esc(t.pax)} guest${+t.pax===1?'':'s'}</span></div>
+        <div class="trip-top"><span class="badge">${t.date===today?'Today':esc(nice(t.date))}</span><span class="ttime">${hm(d)}</span><span class="pax">${ico('guests')}${esc(t.pax)} guest${+t.pax===1?'':'s'}</span></div>
         <ol class="route"><li class="${s==='onboard'?'past':''}"><span class="lbl">Pickup</span><b>${esc(t.from.name)}</b></li><li><span class="lbl">Drop</span><b>${esc(t.to.name)}</b></li></ol>
-        <ul class="guests">${t.guests.map(g=>`<li><div><b>${esc(g.name)}</b> <span class="note">(${esc(g.pax)})</span><div class="note">${esc(g.mode+' '+(g.ref||'')+' '+(g.time||''))}</div></div>${g.phone?`<a class="callbtn" href="tel:${esc(tel(g.phone))}" aria-label="Call ${esc(g.name)}">Call</a>`:''}</li>`).join('')}</ul>
-        <ol class="steps" aria-label="Trip progress">${ORDER.map((x,j)=>`<li class="${j<=k?'done':j===k+1?'now':''}">${BTN[x]}</li>`).join('')}</ol>
-        <div class="acts">${num(dest.lat)?`<a class="navbtn" href="${nav(dest.lat,dest.lng)}" target="_blank" rel="noopener">Navigate to ${s==='onboard'?'drop':'pickup'}</a>`:''}
-        <button class="pri go" data-s="${nx}" data-t="${esc(t.id)}">${BTN[nx]}</button>
-        ${rest.length?`<div class="more">${rest.map(x=>`<button class="sm" data-s="${x}" data-t="${esc(t.id)}">${BTN[x]}</button>`).join('')}</div>`:''}</div></article>`}).join(''):'<div class="empty"><b>No trips assigned yet.</b><p class="note">Stay ready. The desk may send you somewhere, and new trips appear here by themselves.</p></div>'}
+        <ul class="guests">${t.guests.map(g=>`<li><div><b>${esc(g.name)}</b> <span class="note">(${esc(g.pax)})</span><div class="note">${esc(g.mode+' '+(g.ref||'')+' '+(g.time||''))}</div></div>${g.phone?`<a class="btn sm callbtn" href="tel:${esc(tel(g.phone))}" aria-label="Call ${esc(g.name)}">${ico('call')}Call</a>`:''}</li>`).join('')}</ul>
+        <ol class="steps" aria-label="Trip progress">${ORDER.map((x,j)=>`<li class="${j<=k?'done':j===k+1?'now':''}"><span class="sn">${j<=k?ico('check'):j+1}</span>${BTN[x]}</li>`).join('')}</ol>
+        <div class="acts">${num(dest.lat)?`<a class="navbtn" href="${nav(dest.lat,dest.lng)}" target="_blank" rel="noopener">${ico('nav')}Navigate to ${s==='onboard'?'drop':'pickup'}</a>`:''}
+        <button class="pri go" data-s="${nx}" data-t="${esc(t.id)}">${ico(BI[nx])}${BTN[nx]}</button>
+        ${rest.length?`<div class="more">${rest.map(x=>`<button class="sm" data-s="${x}" data-t="${esc(t.id)}">${ico(BI[x])}${BTN[x]}</button>`).join('')}</div>`:''}</div></article>`}).join(''):'<div class="empty"><b>'+ico('empty')+'No trips assigned yet.</b><p class="note">Stay ready. The desk may send you somewhere, and new trips appear here by themselves.</p></div>'}
       ${done.length?`<p class="note">${done.length} trip${done.length>1?'s':''} completed.</p>`:''}
       <p class="note">This page refreshes by itself.</p></div>`;
     gps();
@@ -1030,7 +1048,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v14-2026-12-15';
+const BUILD='v15-2026-12-15';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();
@@ -1039,7 +1057,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 function installUI(){const top=document.querySelector('header .top');if(!top||/[?&]cab=/.test(location.search)||standalone||top.querySelector('#inst'))return;
-  const b=document.createElement('button');b.id='inst';b.className='sm';b.textContent='Install app';b.style.cssText='background:#d6127e;border-color:#d6127e;color:#fff';
+  const b=document.createElement('button');b.id='inst';b.className='sm pri';b.innerHTML=ico('install')+'Install app';
   b.onclick=async()=>{if(instEvt){instEvt.prompt();await instEvt.userChoice;instEvt=null;b.remove()}else{const dl=$('#dlg');dl.innerHTML=isIOS?'<h3>Install on iPhone</h3><p>1. Open this link in <b>Safari</b>.<br>2. Tap the <b>Share</b> button (square with an arrow, bottom of screen).<br>3. Scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.<br>4. Open <b>Cab Desk</b> from your home screen and sign in with your PIN.</p><button id="dx">OK</button>':'<h3>Install the app</h3><p>In Chrome, tap the <b>⋮ menu</b> (top right) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p><button id="dx">OK</button>';dl.showModal();$('#dx').onclick=()=>dl.close()}};
   top.appendChild(b)}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;installUI()});

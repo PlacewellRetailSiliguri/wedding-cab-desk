@@ -606,6 +606,42 @@ function printDay(d){const c=cfg(),trs=d.trips,pp=l=>{const p=legPhone(l);return
   document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
   setTimeout(()=>window.print(),60)}
 
+/* ===== Download Excel: every trip, by date, in the same layout as the artist sheet ===== */
+function roomOf(l,hotel,dep){const r=[],a=[],d=l.t.date;
+  for(const id of idsOf(l.t.guest_id)){const g=(S.guests||[]).find(x=>x.id===id);if(!g)continue;
+    const st=[[g.hotel,g.room,g.actual_room,g.checkin,g.checkout],[g.hotel2,g.room2,g.actual_room2,g.checkin2,g.checkout2]].filter(x=>x[0]===hotel);
+    const s=st.find(x=>x[3]&&x[4]&&(dep?(x[3]<d&&d<=x[4]):(x[3]<=d&&d<x[4])))||st[0];if(s){if(s[1])r.push(s[1]);if(s[2])a.push(s[2])}}
+  return [r.join(', '),a.join(', ')]}
+async function downloadXls(P,btn){const lbl=btn.innerHTML;btn.disabled=true;btn.innerHTML=ico('download')+'Preparing…';
+  try{const X=await xlsLib(),c=cfg(),wb=new X.Workbook();wb.creator='Cab Desk';
+    const ws=wb.addWorksheet('Trips',{views:[{showGridLines:false}],pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.3,right:.3,top:.4,bottom:.4,header:.2,footer:.2}}});
+    const H=['Cab leaves','Trip','Pickup / Drop','Name','People','Coming From / Going To','Flight / Train','Time','Hotel Name','Room Number','Actual Room','Cab Alloted','Cab Contact','Notes'],N=H.length;
+    ws.columns=[11,6,10,30,8,22,22,10,26,14,13,22,22,32].map(w=>({width:w}));
+    const font={name:'Calibri',size:11},thin={style:'thin',color:{argb:'FF808080'}},bd={top:thin,left:thin,bottom:thin,right:thin},mid={horizontal:'center',vertical:'middle',wrapText:true},left={vertical:'middle',wrapText:true};
+    const fill=a=>({type:'pattern',pattern:'solid',fgColor:{argb:a}});
+    const bar=(r,text,sz,fl)=>{const x=ws.getCell(r,1);x.value=text;x.font={...font,size:sz,bold:true};x.alignment=mid;if(fl)x.fill=fill(fl);ws.mergeCells(r,1,r,N);if(fl)for(let i=1;i<=N;i++)ws.getCell(r,i).border=bd};
+    const head=r=>{H.forEach((h,i)=>{const x=ws.getCell(r,i+1);x.value=h;x.font={...font,bold:true};x.alignment=mid;x.border=bd;x.fill=fill(h==='Actual Room'?'FFFFE699':'FFFFF2CC')});ws.getRow(r).height=30};
+    const row=(r,v)=>{v.forEach((val,i)=>{const y=ws.getCell(r,i+1);y.value=val===''||val==null?null:val;y.font=font;y.border=bd;y.alignment=i===3||i===13?left:mid;if(i===10)y.fill=fill('FFFFF8E1')})};
+    let r=1;bar(r,c.event+' – cab trips',16);ws.getRow(r).height=26;r++;
+    const t2=ws.getCell(r,1);t2.value=`Downloaded ${new Date().toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}. "Cab leaves" is when the cab drives off; for arrivals that is about ${+c.arrWait||20} minutes after the train or flight arrives. Type the real room number in Actual Room. Times can change; the driver app always has the latest.`;
+    t2.font={...font,size:10,italic:true};t2.alignment={wrapText:true,vertical:'top'};ws.mergeCells(r,1,r,N);ws.getRow(r).height=30;r+=2;
+    for(const d of P.days){if(!d.trips.length)continue;
+      bar(r,`${nice(d.date)} · ${d.trips.length} trip${d.trips.length>1?'s':''} · ${d.needed} cab${d.needed>1?'s':''} needed${d.toBook?` (${d.toBook} to book)`:''}`,14,'FFE2EFDA');ws.getRow(r).height=24;r++;head(r);r++;
+      d.trips.forEach((t,n)=>{const x=t.cab&&t.cab[0]!=='X'?cab(t.cab):null,hotel=t.kind==='D'?t.from:t.to,stn=t.kind==='D'?t.to:t.from;
+        for(const l of t.legs){const[rm,act]=roomOf(l,hotel,t.kind==='D'),w=wasOf(l.t);
+          row(r,[hm(new Date(t.pick)),n+1,kindWord(t.kind),l.t.guest,l.pax,pclean(pname(stn)),l.t.dir==='Local'?'Local trip':(l.t.mode+' '+(l.t.ref||'')).trim(),l.t.time+(w?` (was ${w})`:''),pclean(pname(hotel)),rm,act,
+            x?x.number:cabLabel(t.cab),x?[x.driver,x.phone?fmtPhone(x.phone):''].filter(Boolean).join(' · '):'',l.t.notes||'']);r++}});
+      r++}
+    const out=S.travels.filter(t=>!t.date||!t.time||!t.station||!t.stay||!place(t.stay)||(t.dir==='Local'&&t.station===t.stay));
+    if(out.length){bar(r,`Not in the cab plan · ${out.length} ticket${out.length>1?'s':''} missing a date, time or hotel`,14,'FFFCE4D6');ws.getRow(r).height=24;r++;head(r);r++;
+      for(const t of out){const why=[!t.date&&'no date',!t.time&&'no time',(!t.stay||!place(t.stay))&&'no hotel'].filter(Boolean).join(', ');
+        row(r,['—','',t.dir==='Local'?'Local':t.dir==='Departure'?'Drop':'Pickup',t.guest,+t.pax||1,pclean(pname(t.station)),t.dir==='Local'?'Local trip':(t.mode+' '+(t.ref||'')).trim(),(t.date?nice(t.date)+' ':'')+(t.time||''),place(t.stay)?pclean(pname(t.stay)):'','','','','',('Not planned: '+why+'. '+(t.notes||'')).trim()]);r++}}
+    const buf=await wb.xlsx.writeBuffer(),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Cab trips ${ymd(new Date())}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);
+    toast('Excel downloaded')}
+  catch(e){toast('Could not make the Excel file: '+(e.message||e)+'. Check the internet and try again.')}
+  btn.disabled=false;btn.innerHTML=lbl}
+
 /* ===== Time change (flight or train late, or a local trip moved) ===== */
 function delayBox(id){const t0=S.travels.find(x=>x.id===id);if(!t0)return;const dl=$('#dlg'),sc=(cfg().sched||{})[id],orig=sc||{date:t0.date,time:t0.time};
   const L=t0.dir==='Local',lab=L?'New pickup time':t0.dir==='Departure'?'New departure time':'New arrival time';
@@ -703,7 +739,7 @@ function rPlan(P){
      return dh+`<div class="bar ${t.kind}" style="left:${pct(t.pick)};width:${wid(t.end-t.pick)}" title="${esc(hm(new Date(t.pick))+' '+pname(t.from)+' → '+pname(t.to)+': '+guestLine(t))}">${hm(new Date(t.pick))} ${esc(kindWord(t.kind))}</div>`}).join('')}</div></div>`).join('')}
   </div><p class="note">Blue = station pickup to hotel. Pink = hotel to station drop. Green = local trip, such as hotel to venue. Brown line = empty run to the next pickup.</p></div>
   <h2>Trips on ${nice(d.date)}</h2>
-  <div class="row" style="margin-bottom:8px"><button class="sm" id="copyday">${ico('copy')}Copy day sheet</button><button class="sm" id="printday">${ico('pdf')}Print day sheet</button></div>
+  <div class="row" style="margin-bottom:8px"><button class="sm" id="copyday">${ico('copy')}Copy day sheet</button><button class="sm" id="printday">${ico('pdf')}Print day sheet</button><button class="sm" id="xlsall">${ico('download')}Download Excel (all days)</button></div>
   <table class="stack"><thead><tr><th>Leave</th><th>From → To</th><th>Guests</th><th>Ticket</th><th>Cab</th><th>Status</th></tr></thead><tbody>
   ${d.trips.map(t=>{const ts=tstate(t.id);return `<tr><td><b>${hm(new Date(t.pick))}</b><div class="note">${t.tr} min drive</div></td>
    <td>${esc(pname(t.from))} → ${esc(pname(t.to))}${t.kind==='L'?'<div class="note">Local trip</div>':''}</td><td>${t.legs.map(l=>gmsgBtn(t,l)).join('')}<div class="note">${t.pax} pax</div></td>
@@ -715,6 +751,7 @@ function rPlan(P){
   m.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selDate=b.dataset.date;render()});
   m.querySelectorAll('[data-lock]').forEach(s=>s.onchange=async()=>{try{await api.lock(s.dataset.lock,s.value);await refresh();render();toast(s.value?'Cab fixed for this trip':'Back to auto')}catch(e){toast(e.message)}});
   $('#printday').onclick=()=>printDay(d);
+  $('#xlsall').onclick=()=>downloadXls(P,$('#xlsall'));
   m.querySelectorAll('[data-dly]').forEach(b=>b.onclick=()=>delayBox(b.dataset.dly));
   m.querySelectorAll('[data-gsent]').forEach(a=>a.addEventListener('click',()=>{sentSet(a.dataset.gsent,a.dataset.sig);setTimeout(()=>{if(!$('dialog[open]'))render()},400)}));
   $('#copyday').onclick=()=>{const txt=`${cfg().event} cab sheet – ${nice(d.date)}\n`+d.trips.map(t=>`${hm(new Date(t.pick))} | ${pname(t.from)} → ${pname(t.to)} | ${guestLine(t)} | ${cabLabel(t.cab)}`).join('\n');
@@ -1047,6 +1084,8 @@ function loadScript(src){return new Promise((res,rej)=>{const s=document.createE
 let ocrP=null,pdfP=null;
 function ocrWorker(){if(!ocrP)ocrP=(async()=>{if(!window.Tesseract)await loadScript(CDN+'tesseract.js@5.1.1/dist/tesseract.min.js');
   return Tesseract.createWorker('eng',1,{workerPath:CDN+'tesseract.js@5.1.1/dist/worker.min.js',corePath:CDN+'tesseract.js-core@5.1.1',langPath:CDN+'@tesseract.js-data/eng/4.0.0'})})().catch(e=>{ocrP=null;throw e});return ocrP}
+let xlsP=null;
+function xlsLib(){if(!xlsP)xlsP=(async()=>{if(!window.ExcelJS)await loadScript(CDN+'exceljs@4.4.0/dist/exceljs.min.js');return window.ExcelJS})().catch(e=>{xlsP=null;throw e});return xlsP}
 function pdfLib(){if(!pdfP)pdfP=(async()=>{if(!window.pdfjsLib)await loadScript(CDN+'pdfjs-dist@3.11.174/build/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdfjs-dist@3.11.174/build/pdf.worker.min.js';return pdfjsLib})().catch(e=>{pdfP=null;throw e});return pdfP}
 const b64u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 async function ocrImage(src){const w=await ocrWorker();const r=await w.recognize(src);return r.data.text||''}
@@ -1338,7 +1377,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v23-2026-12-15';
+const BUILD='v24-2026-12-15';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

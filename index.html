@@ -104,6 +104,7 @@ main.signin h1{margin-bottom:6px}
 .gl{padding:2px 0 8px}.gl .row{margin-top:4px;gap:6px}.gl .st,.tk .st{display:inline-flex;align-items:center;gap:4px}
 .tk{margin-bottom:8px}.tk .sm{margin-top:4px;white-space:nowrap}
 .late{display:flex;gap:6px;align-items:center;color:var(--warn);font-weight:700;font-size:14px;margin-top:2px}
+.geo h3{display:flex;gap:8px;align-items:center;margin:0 0 8px}.geo p{font-size:17px}.geo-a{display:grid;gap:10px;margin-top:14px}.geo-a .btn,.geo-a button{min-height:52px;font-size:17px}
 .dyf{display:grid;gap:12px}.dyf label{display:grid;gap:4px;font-weight:600}
 #print{display:none}
 @page{margin:12mm}
@@ -355,7 +356,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 /* ===== Backend config: filled in at setup. Empty = demo mode (sample data in this browser only). ===== */
 const CFG={url:'https://zlnajqfumorszcxchpog.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsbmFqcWZ1bW9yc3pjeGNocG9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNTY1NjMsImV4cCI6MjExMjYzMjU2M30.byBQaRt3Oz5sy6JR72J-8FEhrrt6hhxyml5mjVnx_Gc'};
 const LIVE=!!(CFG.url&&CFG.key);
-const DEF={event:'Wedding',speed:24,arrWait:20,flightReport:120,trainReport:45,window:45,defTravel:40,gap:20,desk:'',lateMin:10,gpsMin:10};
+const DEF={event:'Wedding',speed:24,arrWait:20,flightReport:120,trainReport:45,window:45,defTravel:40,gap:20,desk:'',lateMin:10,gpsMin:10,geoStation:500,geoStay:300};
 const DK='wcab-demo-v1',PK='wcab-pin';
 const $=s=>document.querySelector(s);
 /* Icons: Heroicons v2.2.0, 24px outline (MIT licence, Tailwind Labs, heroicons.com) */
@@ -405,6 +406,7 @@ const nav=(lat,lng)=>'https://www.google.com/maps/dir/?api=1&destination='+lat+'
 const tel=p=>String(p||'').replace(/[^\d+]/g,'');
 const wa=(p,t)=>{let n=tel(p).replace(/^\+/,'');if(n.length===10)n='91'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(t)};
 const telIN=p=>{const t=tel(p);return t.length===10?'+91'+t:t};
+const fmtDist=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
 const pclean=n=>String(n||'').replace(/\s*\(approx\.?\s*position\)\s*/i,' ').trim();
 
 /* ===== Data layer ===== */
@@ -547,6 +549,8 @@ const legPhone=l=>{if(String(l.t.phone||'').trim())return firstPhone(l.t.phone);
 /* original time of a ticket whose time was changed (kept in settings.sched) */
 const wasOf=t=>{const s=(cfg().sched||{})[t.id];if(!s||(s.date===t.date&&s.time===t.time))return '';return (s.date!==t.date?nice(s.date)+' ':'')+s.time};
 const tkLine=l=>l.t.dir==='Local'?'Local trip · leave '+l.t.time:(l.t.mode+' '+(l.t.ref||'')+' @ '+l.t.time);
+/* check-in distance for a place: its own value (Places tab), else the default for stations or for hotels and venues (Settings) */
+const radiusFor=p=>{const o=(cfg().radius||{})[p?.id];return num(o)&&+o>0?+o:p?.kind==='station'?(+cfg().geoStation||500):(+cfg().geoStay||300)};
 const rawCfg=()=>({...((S.settings||[]).find(s=>s.id==='main')?.data||{})});
 const kindWord=k=>k==='A'?'Pickup':k==='D'?'Drop':'Local';
 
@@ -556,6 +560,9 @@ function alertList(P){const c=cfg(),M=6e4,now=Date.now(),L=(+c.lateMin||10)*M,G=
     const when=hm(new Date(t.due)),where=pclean(pname(t.from)),who=guestLine(t);
     if(t.cab[0]==='X'){if(now>=t.pick-120*M)out.push({lvl:2,t,text:`No cab booked for the ${hm(new Date(t.pick))} trip from ${where}`,sub:who,vend:1});continue}
     const x=cab(t.cab);if(!x)continue;
+    if(s==='reached'){const l=loc(x.id),P0=place(t.from);
+      if(l&&l.at&&num(l.lat)&&now-new Date(l.at)<=G&&P0&&num(P0.lat)){const m=hav({lat:+l.lat,lng:+l.lng},{lat:+P0.lat,lng:+P0.lng})*1000,R=radiusFor(P0);
+        if(m>R+Math.min(+l.acc||0,150))out.push({lvl:2,t,x,text:`${x.number} (${x.driver}) marked Reached, but is ${fmtDist(m)} from ${where}`,sub:`Check-in distance is ${R} m · `+(t.kind==='A'?'arrives '+when:'pickup '+when)+' · '+who})}}
     if(!s&&now>=t.due-L){const mn=Math.round((now-t.due)/M);out.push({lvl:mn>=0?2:1,t,x,text:`${x.number} (${x.driver}) has not reached ${where}`,sub:(mn>0?mn+' min late':mn===0?'Due now':'Due in '+(-mn)+' min')+' · '+(t.kind==='A'?'arrives '+when:'pickup '+when)+' · '+who})}
     else if(s==='reached'&&t.kind==='A'&&now>t.due+45*M)out.push({lvl:1,t,x,guest:1,text:`${x.driver} has waited ${Math.round((now-t.due)/M)} min at ${where}`,sub:'Guests are not in the cab yet. Check if the flight or train is late · '+who});
     if(!gpsDone.has(x.id)&&now>=t.pick-30*M){const l=loc(x.id),age=l&&l.at?now-new Date(l.at):Infinity;
@@ -625,7 +632,7 @@ function delayBox(id){const t0=S.travels.find(x=>x.id===id);if(!t0)return;const 
 let lastPub='';
 async function autoPublish(P){
   const rows=S.cabs.map(x=>({id:x.id,trips:P.trips.filter(t=>t.cab===x.id).map(t=>{const F=place(t.from)||{},T=place(t.to)||{};
-    return {id:t.id,date:t.date,pick:t.pick,end:t.end,arr:t.arr,kind:t.kind,pax:t.pax,from:{name:F.name,lat:F.lat,lng:F.lng},to:{name:T.name,lat:T.lat,lng:T.lng},
+    return {id:t.id,date:t.date,pick:t.pick,end:t.end,arr:t.arr,kind:t.kind,pax:t.pax,from:{name:F.name,lat:F.lat,lng:F.lng,r:radiusFor(F)},to:{name:T.name,lat:T.lat,lng:T.lng,r:radiusFor(T)},
       guests:t.legs.map(l=>{const w=wasOf(l.t);return {name:l.t.guest,phone:legPhone(l),pax:l.pax,mode:l.t.mode,ref:l.t.ref,time:l.t.time,...(w?{was:w}:{})}})}})}));
   const h=hash(JSON.stringify(rows));if(h===lastPub)return;
   try{await api.publish(rows);lastPub=h;const e=$('#pubst');if(e)e.textContent='Drivers have the latest schedule'}catch(e){const el=$('#pubst');if(el)el.textContent='Could not update drivers: '+e.message}
@@ -784,7 +791,7 @@ function crud(table,fields,cols,opts={}){
        if(fm.querySelector('[required]')&&[...fm.querySelectorAll('[required]')].some(i=>!i.value.trim())){const i=[...fm.querySelectorAll('[required]')].find(i=>!i.value.trim()),x=fm.querySelector(`[data-err="${i.name}"]`);if(x){x.textContent='This is required.';x.hidden=false}i.setAttribute('aria-invalid','true');i.focus();return}
        const E=opts.check?opts.check(row)||{}:{},ks=Object.keys(E);
        if(ks.length){ks.forEach(k=>{const x=fm.querySelector(`[data-err="${k}"]`),i=fm.querySelector(`[name="${k}"]`);if(x){x.textContent=E[k];x.hidden=false}if(i)i.setAttribute('aria-invalid','true')});const f0=fm.querySelector(`[name="${ks[0]}"]`);if(f0)f0.focus();toast('Please fix the highlighted fields');return}}
-      try{await api.upsert(table,row);await refresh();edit=null;S[table]&&(items.length=0,items.push(...S[table]));draw();toast('Saved')}catch(err){toast(err.message)}};
+      try{await api.upsert(table,row);await refresh();if(opts.saved){await opts.saved(row);await refresh()}edit=null;S[table]&&(items.length=0,items.push(...S[table]));draw();toast('Saved')}catch(err){toast(err.message)}};
     if($('#cancel'))$('#cancel').onclick=()=>{edit=null;draw()};
     m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{edit=items.find(r=>r.id===b.dataset.e);draw();$('#cf').scrollIntoView({behavior:'smooth'})});
     m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>confirmBox('Delete this row?',async()=>{try{await api.del(table,b.dataset.d);await refresh();items.length=0;items.push(...S[table]);draw()}catch(err){toast(err.message)}}));
@@ -864,10 +871,15 @@ function rCabs(){
 }
 function rPlaces(){
   crud('places',[{k:'name',l:'Name',req:1},{k:'kind',l:'Type',o:[['station','Station / airport'],['stay','Hotel / guest house'],['venue','Venue'],['other','Other']]},
-    {k:'pos',l:'Map position (lat, lng or Google Maps link)',ph:'26.6846, 88.4430',get:r=>num(r.lat)?r.lat+', '+r.lng:''}],
-    [['Place',r=>`<b>${esc(r.name)}</b>`],['Type',r=>esc(r.kind)],['Position',r=>num(r.lat)?`<a href="https://www.google.com/maps?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">${(+r.lat).toFixed(4)}, ${(+r.lng).toFixed(4)}</a>`:'<span class="warn">Missing – drive time uses default</span>']],
+    {k:'pos',l:'Map position (lat, lng or Google Maps link)',ph:'26.6846, 88.4430',get:r=>num(r.lat)?r.lat+', '+r.lng:''},
+    {k:'radius',l:'Check-in distance, metres',t:'number',im:'numeric',ph:'Blank = default',help:`Blank uses the default: ${+cfg().geoStation||500} m for stations and airports, ${+cfg().geoStay||300} m for hotels and venues (Settings).`,get:r=>(cfg().radius||{})[r.id]??''}],
+    [['Place',r=>`<b>${esc(r.name)}</b>`],['Type',r=>esc(r.kind)],['Position',r=>num(r.lat)?`<a href="https://www.google.com/maps?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">${(+r.lat).toFixed(4)}, ${(+r.lng).toFixed(4)}</a>`:'<span class="warn">Missing – drive time uses default</span>'],
+     ['Check-in distance',r=>`${radiusFor(r)} m`+(num((cfg().radius||{})[r.id])?'':' <span class="note">default</span>')]],
     {noun:'places',head:'<p class="note">Stations, airport, hotels and the venue. The position sets drive times between them. In Google Maps, long-press the spot and copy the numbers shown.</p>',
-     prep:r=>{const m=String(r.pos||'').match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);if(m){r.lat=+m[1];r.lng=+m[2]}delete r.pos}});
+     prep:r=>{const m=String(r.pos||'').match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);if(m){r.lat=+m[1];r.lng=+m[2]}delete r.pos},
+     check:r=>{const E={};if(r.radius!=null&&!(Number.isFinite(+r.radius)&&+r.radius>=50&&+r.radius<=5000))E.radius='Use a distance from 50 to 5000 metres, or leave it blank.';return E},
+     saved:async r=>{const raw=rawCfg(),m={...(raw.radius||{})},v=r.radius==null?null:Math.round(+r.radius);if((m[r.id]??null)===v)return;
+       if(v==null)delete m[r.id];else m[r.id]=v;await api.upsert('settings',{id:'main',data:{...raw,radius:m}})}});
 }
 
 /* ===== Guests & IDs ===== */
@@ -1225,7 +1237,7 @@ async function viewDoc(id){
 }
 function rSettings(){
   const c=cfg(),F=[['event','Event name','text'],['vendorName','Cab coordinator name (shown on Cab plan)','text'],['vendorPhone','Cab coordinator phone','tel'],['team','Team contacts – one per line: Name | Team | Phone','textarea'],['desk','Travel desk phone (shown to drivers)','tel'],['speed','Average road speed, km/h','number'],['arrWait','Minutes after arrival before cab leaves (luggage)','number'],
-    ['flightReport','Reach airport before flight, minutes','number'],['trainReport','Reach station before train, minutes','number'],['window','Share a cab if arrivals are within, minutes','number'],['defTravel','Drive time when a place has no position, minutes','number'],['gap','Gap between a cab\'s trips (delays, luggage), minutes','number'],['lateMin','Alert if a driver has not reached pickup, minutes before','number'],['gpsMin','Alert if a cab on a trip sends no location for, minutes','number']];
+    ['flightReport','Reach airport before flight, minutes','number'],['trainReport','Reach station before train, minutes','number'],['window','Share a cab if arrivals are within, minutes','number'],['defTravel','Drive time when a place has no position, minutes','number'],['gap','Gap between a cab\'s trips (delays, luggage), minutes','number'],['lateMin','Alert if a driver has not reached pickup, minutes before','number'],['gpsMin','Alert if a cab on a trip sends no location for, minutes','number'],['geoStation','Check-in distance at stations and airports, metres','number'],['geoStay','Check-in distance at hotels and venues, metres','number']];
   $('#main').innerHTML=`<h2>Planning rules</h2><form class="form" id="setf">${F.map(([k,l,t])=>t==='textarea'?`<label style="grid-column:1/-1">${l}<textarea name="${k}" style="min-height:80px">${esc(c[k]||'')}</textarea></label>`:`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k]??'')}"></label>`).join('')}<div><button class="pri">Save</button></div></form>
   <h2>Data</h2><p class="note">${LIVE?'Live mode: everything is stored in your Supabase database and shared with drivers.':'Demo mode: data lives only in this browser. Driver links work only on this same device until the live database is connected.'}</p>
   ${LIVE&&S.owner?`<h2>Team logins</h2><p class="note">Give each planner their own PIN. Uploads show who added them. Remove a PIN to cut access at once.</p><div id="staff" class="note">Loading…</div>
@@ -1302,7 +1314,23 @@ async function startDriver(tok){
     gps();
     if($('#start'))$('#start').onclick=start;if($('#stop'))$('#stop').onclick=()=>stop();
     if($('#ack'))$('#ack').onclick=async()=>{try{await api.ack(tok);await load()}catch(e){toast(e.message)}};
-    document.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api.status(tok,b.dataset.t,b.dataset.s);await load();toast('Updated')}catch(e){toast(e.message);b.disabled=false}});
+    document.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const st=b.dataset.s,tr=trips.find(x=>x.id===b.dataset.t),pt=st==='reached'?tr?.from:st==='done'?tr?.to:null;
+      const go=async()=>{b.disabled=true;try{await api.status(tok,b.dataset.t,st);await load();toast('Updated')}catch(e){toast(e.message);b.disabled=false}};
+      if(!pt||!num(pt.lat)||!navigator.geolocation)return go();
+      b.disabled=true;const lbl=b.innerHTML;b.innerHTML=ico('nav')+'Checking location…';
+      /* our own 10 s limit too: the browser's timeout does not run while a permission prompt is open */
+      const fix=await new Promise(res=>{const tm=setTimeout(()=>res(null),10000);try{navigator.geolocation.getCurrentPosition(p=>{clearTimeout(tm);res({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0,speed:p.coords.speed||0})},()=>{clearTimeout(tm);res(null)},{enableHighAccuracy:true,maximumAge:15000,timeout:9000})}catch(e){clearTimeout(tm);res(null)}});
+      b.innerHTML=lbl;b.disabled=false;
+      if(!fix)return go();
+      last=fix;send(true);
+      const m=hav(fix,{lat:+pt.lat,lng:+pt.lng})*1000,lim=(+pt.r||300)+Math.min(fix.acc,150);
+      if(m<=lim)return go();
+      const dl=$('#dlg'),w=st==='reached'?'pickup':'drop';
+      dl.innerHTML=`<div class="geo"><h3>${ico('warn')}Are you at the ${w}?</h3><p>Your phone shows you are <b>${fmtDist(m)}</b> from <b>${esc(pt.name)}</b>.</p>
+        <div class="geo-a"><button class="pri" id="gn">No, not yet</button><button id="gy">${ico('check')}Yes, I am here</button><a class="btn" href="${nav(pt.lat,pt.lng)}" target="_blank" rel="noopener">${ico('nav')}Navigate to ${w}</a></div>
+        ${st==='reached'?'<p class="note">If you mark it anyway, the travel desk sees that you are not at the pickup.</p>':''}</div>`;
+      try{dl.showModal()}catch(e){dl.setAttribute('open','')}
+      $('#gy').onclick=()=>{dl.close();go()};$('#gn').onclick=()=>dl.close()});
   };
   await load();
   try{if(localStorage.getItem('wcab-duty-'+tok))start()}catch(e){}
@@ -1310,7 +1338,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v22-2026-12-15';
+const BUILD='v23-2026-12-15';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

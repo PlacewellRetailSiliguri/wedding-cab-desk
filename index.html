@@ -19,13 +19,13 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* Cab Desk – v14 layout. Light/dark via media query (works on older iPhones and Android). */
-:root{color-scheme:light dark;
+:root{color-scheme:light dark;--err:#c62828;
   --navy:#13242e;--sky:#bfe3ee;--sea:#bfe3ee;--land:#f6f7f2;--card:#ffffff;--ink:#13242e;--mute:#5b6b73;--line:#d9dfd6;
   --brown:#a8551b;--mag:#d6127e;--mag-dk:#b40f69;--ok:#1d7a46;--on-ok:#fff;--warn:#b25d00;--on-warn:#fff;--live:#2fbf71;
   --lab:9.5em;--r-card:14px;--r-btn:10px}
 @media (prefers-color-scheme:dark){:root{
   --sea:#173847;--land:#0d1c24;--card:#132a35;--ink:#e9f1f3;--mute:#9fb3bb;--line:#24414e;
-  --brown:#e0955c;--ok:#5ccf8c;--on-ok:#04210f;--warn:#f0a24a;--on-warn:#2a1600}}
+  --brown:#e0955c;--err:#ff8a80;--ok:#5ccf8c;--on-ok:#04210f;--warn:#f0a24a;--on-warn:#2a1600}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--land);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:rgba(214,18,126,.15)}
@@ -99,6 +99,10 @@ main.signin h1{margin-bottom:6px}
 .form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;align-items:end}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .form>.row{grid-column:1/-1}
+.form.top{align-items:start}
+.fhelp{font-size:12px;font-weight:500;color:var(--mute);line-height:1.35}
+.ferr{font-size:13px;font-weight:700;color:var(--err);line-height:1.35}
+[aria-invalid=true]{border-color:var(--err);box-shadow:0 0 0 1px var(--err)}
 .chips{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .chip{flex:none;display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-width:140px;scroll-snap-align:start}
 .chip b{display:block;font-size:30px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}
@@ -641,17 +645,22 @@ function sendTo(cid,pid){
 /* generic CRUD tab */
 function crud(table,fields,cols,opts={}){
   const m=$('#main'),items=S[table];let edit=null;
-  const form=()=>`<form class="form" id="cf">${fields.map(f=>f.t==='days'?`<div class="lab">${f.l}${dayPick(f.k,edit?edit[f.k]:'')}</div>`:`<label>${f.l}${f.o?`<select name="${f.k}">${(typeof f.o==='function'?f.o():f.o).map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${edit&&String(edit[f.k])===String(v)?'selected':''}>${esc(t)}</option>`}).join('')}</select>`:
-      `<input name="${f.k}" type="${f.t||'text'}" ${f.req?'required':''} placeholder="${esc(f.ph||'')}" value="${esc(edit?(f.get?f.get(edit):edit[f.k]??''):f.d??'')}" ${f.t==='number'?'step="any"':''}>`}</label>`).join('')}
+  const form=()=>`<form class="form${opts.fc?' '+opts.fc:''}" id="cf" novalidate>${fields.map(f=>f.t==='days'?`<div class="lab">${f.l}${dayPick(f.k,edit?edit[f.k]:'')}</div>`:`<label>${f.l}${f.o?`<select name="${f.k}">${(typeof f.o==='function'?f.o():f.o).map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${edit&&String(edit[f.k])===String(v)?'selected':''}>${esc(t)}</option>`}).join('')}</select>`:
+      `<input name="${f.k}" type="${f.t||'text'}" ${f.req?'required':''} placeholder="${esc(f.ph||'')}" value="${esc(edit?(f.get?f.get(edit):edit[f.k]??''):f.d??'')}" ${f.t==='number'?'step="any"':''}${f.list?` list="${f.list}"`:''}${f.im?` inputmode="${f.im}"`:''}${f.ac?` autocomplete="${f.ac}"`:''}>`}${f.help!==undefined?`<small class="fhelp" data-help="${f.k}">${f.help}</small>`:''}<small class="ferr" data-err="${f.k}" role="alert" hidden></small></label>`).join('')}
     <div class="row"><button class="pri">${edit?'Save changes':'Add'}</button>${edit?'<button type="button" id="cancel">Cancel</button>':''}</div></form>`;
   const draw=()=>{
     const list=opts.filter?items.filter(opts.filter):items;
     m.innerHTML=(opts.head||'')+form()+(opts.mid||'')+`<h2>${list.length} ${opts.noun||'rows'}</h2><table class="stack"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}<th></th></tr></thead><tbody>
     ${list.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}<td><div class="row"><button class="sm" data-e="${r.id}">${ico('edit')}Edit</button><button class="sm" data-d="${r.id}">${ico('del')}Delete</button></div></td></tr>`).join('')}</tbody></table>`+(opts.foot||'');
     wireDays(m);
+    $('#cf').addEventListener('input',e=>{const n=e.target.name;if(!n)return;const x=$('#cf [data-err="'+n+'"]');if(x&&!x.hidden){x.hidden=true;x.textContent='';e.target.removeAttribute('aria-invalid')}});
     $('#cf').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),row={...(edit||{}),id:edit?.id||uid()};
       for(const f of fields){let v=fd.get(f.k);if(f.t==='number')v=v===''?null:+v;row[f.k]=v}
       if(opts.prep)opts.prep(row);
+      {const fm=e.target;fm.querySelectorAll('[data-err]').forEach(x=>{x.hidden=true;x.textContent=''});fm.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+       if(fm.querySelector('[required]')&&[...fm.querySelectorAll('[required]')].some(i=>!i.value.trim())){const i=[...fm.querySelectorAll('[required]')].find(i=>!i.value.trim()),x=fm.querySelector(`[data-err="${i.name}"]`);if(x){x.textContent='This is required.';x.hidden=false}i.setAttribute('aria-invalid','true');i.focus();return}
+       const E=opts.check?opts.check(row)||{}:{},ks=Object.keys(E);
+       if(ks.length){ks.forEach(k=>{const x=fm.querySelector(`[data-err="${k}"]`),i=fm.querySelector(`[name="${k}"]`);if(x){x.textContent=E[k];x.hidden=false}if(i)i.setAttribute('aria-invalid','true')});const f0=fm.querySelector(`[name="${ks[0]}"]`);if(f0)f0.focus();toast('Please fix the highlighted fields');return}}
       try{await api.upsert(table,row);await refresh();edit=null;S[table]&&(items.length=0,items.push(...S[table]));draw();toast('Saved')}catch(err){toast(err.message)}};
     if($('#cancel'))$('#cancel').onclick=()=>{edit=null;draw()};
     m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{edit=items.find(r=>r.id===b.dataset.e);draw();$('#cf').scrollIntoView({behavior:'smooth'})});
@@ -682,14 +691,45 @@ function rTickets(){
        await refresh();$('#bulkres').textContent=`Imported ${ok}. ${bad.length?'Skipped '+bad.length+' (check place names exist in Places, and date format): '+bad.slice(0,3).join(' | '):''}`;S.travels=S.travels;rTickets();}}});
 }
 const link=x=>location.origin+location.pathname+'?cab='+encodeURIComponent(x.token);
+const STATES='AN AP AR AS BR CG CH DD DL DN GA GJ HP HR JH JK KA KL LA LD MH ML MN MP MZ NL OD OR PB PY RJ SK TG TN TR TS UA UK UP WB'.split(' ');
+/* Indian plate: state (2 letters) + RTO (2 digits) + series (1-3 letters, no I or O) + number (1-9999, shown as 4 digits). BH series also accepted. */
+const regParse=v=>{const x=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');let m=x.match(/^(\d{2})BH(\d{4})([A-HJ-NP-Z]{1,2})$/);
+  if(m)return +m[2]>0?{reg:`${m[1]} BH ${m[2]} ${m[3]}`}:{why:'The number part cannot be 0000.'};
+  m=x.match(/^([A-Z]{2})(\d+)([A-Z]+)(\d+)$/);
+  if(!m)return {why:'Use the format WB 74 AB 1234, or write TBD if the number is not known yet.'};
+  const[,st,rto,ser,num]=m;
+  if(!STATES.includes(st))return {why:`${st} is not an Indian state code. Check the first two letters, for example WB or SK.`};
+  if(rto.length!==2)return {why:'The district (RTO) code needs exactly 2 digits, like the 74 in WB 74 AB 1234.'};
+  if(rto==='00')return {why:'The district (RTO) code cannot be 00.'};
+  if(ser.length>3)return {why:'The series has 1 to 3 letters, like the AB in WB 74 AB 1234.'};
+  if(/[IO]/.test(ser))return {why:'Series letters never use I or O. Did you mean 1 or 0?'};
+  if(num.length>4||+num===0)return {why:'The last part is a number from 1 to 9999, like the 1234 in WB 74 AB 1234.'};
+  return {reg:`${st} ${rto} ${ser} ${num.padStart(4,'0')}`}};
+const normReg=v=>regParse(v).reg||null;
+const normMob=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);else if(d.length===11&&d.startsWith('0'))d=d.slice(1);return /^[6-9]\d{9}$/.test(d)?d.slice(0,5)+' '+d.slice(5):null};
+const VEH=[[/tempo|traveller|traveler|urbania|winger|mini ?bus/i,12,'Tempo Traveller'],[/innova|crysta|hycross|ertiga|xl6|marazzo|xylo|scorpio|carens|bolero|tavera|enjoy|rumion|invicto|\bsuv\b|\bmuv\b/i,6,'SUV']];
+const seatMax=k=>{for(const[re,n]of VEH)if(re.test(k||''))return n;return 4};
+const seatHelp=k=>{const n=seatMax(k);return String(k||'').trim()?`${k}: up to ${n} guests`:'Car up to 4, SUV like Innova or Ertiga up to 6, Tempo Traveller up to 12'};
+function cabCheck(r){const E={},raw=String(r.number||'').trim(),rp=regParse(raw),reg=rp.reg||null;
+  if(reg){r.number=reg;if((S.cabs||[]).some(c=>c.id!==r.id&&normReg(c.number)===reg))E.number=`${reg} is already in the list.`}
+  else if(/\bTBD\b/i.test(raw))r.number=raw;
+  else E.number=rp.why;
+  if(String(r.phone||'').trim()){const p=normMob(r.phone);if(p)r.phone=p;else E.phone='Enter a 10-digit mobile number, like 98765 43210.'}else r.phone='';
+  const s=Number(r.seats),mx=seatMax(r.kind);
+  if(!Number.isInteger(s)||s<1)E.seats='Enter a whole number of guest seats, at least 1.';
+  else if(s>mx)E.seats=String(r.kind||'').trim()?`${String(r.kind).trim()} takes at most ${mx} guests.`:'A car takes at most 4 guests. For an SUV or Tempo Traveller, write it under Vehicle.';
+  return E}
 function rCabs(){
-  crud('cabs',[{k:'number',l:'Cab number',req:1,ph:'WB 74 A 1234'},{k:'driver',l:'Driver name',req:1},{k:'phone',l:'Driver phone',t:'tel'},{k:'kind',l:'Vehicle',ph:'Innova / Dzire'},
-    {k:'seats',l:'Guest seats',t:'number',d:4},{k:'dates',l:'Booked days',t:'days'},{k:'dedicated',l:'Dedicated to (blank = pickup/drop pool)',ph:'e.g. Ajit Agarwal family'}],
+  crud('cabs',[{k:'number',l:'Cab number',req:1,ph:'WB 74 AB 1234',help:'Write TBD if not known yet',ac:'off'},{k:'driver',l:'Driver name',req:1,ac:'off'},{k:'phone',l:'Driver phone',t:'tel',ph:'98765 43210',help:'10-digit mobile',im:'tel',ac:'off'},{k:'kind',l:'Vehicle',ph:'Dzire, Innova, Tempo Traveller',list:'vehlist',ac:'off'},
+    {k:'seats',l:'Guest seats',t:'number',d:4,help:'',im:'numeric'},{k:'dates',l:'Booked days',t:'days'},{k:'dedicated',l:'Dedicated to',ph:'e.g. Ajit Agarwal family',help:'Leave blank for pickups and drops',ac:'off'}],
     [['Cab',r=>`<b>${esc(r.number)}</b><div class="note">${esc(r.kind)} · ${esc(r.seats)} seats</div>`],['Driver',r=>esc(r.driver)+(r.phone?`<div class="note">${esc(r.phone)}</div>`:'')],
      ['Booked days',r=>dayChips(r.dates)+(r.dedicated?`<div class="note" style="margin-top:6px">${ico('guests')}Dedicated to ${esc(r.dedicated)}</div>`:'')],['Driver app link',r=>`<div class="row"><button class="sm" data-copy="${esc(r.id)}">${ico('copy')}Copy link</button>${r.phone?`<a class="btn sm" href="${esc(wa(r.phone,'Namaste '+r.driver+'. Please open this link on your phone for '+cfg().event+' cab duty, tap START DUTY and keep it open: '+link(r)))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp it</a>`:''}<a class="btn sm" href="${esc(link(r))}" target="_blank" rel="noopener">${ico('open')}Open</a></div>`]],
-    {noun:'cabs',head:'<p class="note">Each driver gets a private link. It opens the driver screen: live GPS sharing, their trips, and your instructions. No app install needed.</p>',
-     prep:r=>{if(!r.token)r.token='d'+uid()},
-     after:()=>document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const x=cab(b.dataset.copy);navigator.clipboard.writeText(link(x)).then(()=>toast('Link copied'),()=>toast(link(x)))})});
+    {noun:'cabs',fc:'top',head:'<p class="note">Each driver gets a private link. It opens the driver screen: live GPS sharing, their trips, and your instructions. No app install needed.</p><datalist id="vehlist">'+['Dzire','Etios','Amaze','Aura','Innova','Innova Crysta','Ertiga','XL6','Tempo Traveller'].map(v=>`<option value="${v}">`).join('')+'</datalist>',
+     prep:r=>{if(!r.token)r.token='d'+uid()},check:cabCheck,
+     after:()=>{const k=$('#cf [name=kind]'),h=$('#cf [data-help=seats]'),st=$('#cf [name=seats]');if(k&&h){const u=()=>{h.textContent=seatHelp(k.value);st.max=seatMax(k.value);st.min=1};k.addEventListener('input',u);u()}
+      const ph=$('#cf [name=phone]');if(ph)ph.addEventListener('blur',()=>{const p=normMob(ph.value);if(p)ph.value=p});
+      const nb=$('#cf [name=number]');if(nb)nb.addEventListener('blur',()=>{const r=normReg(nb.value);if(r)nb.value=r});
+      document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const x=cab(b.dataset.copy);navigator.clipboard.writeText(link(x)).then(()=>toast('Link copied'),()=>toast(link(x)))})}});
 }
 function rPlaces(){
   crud('places',[{k:'name',l:'Name',req:1},{k:'kind',l:'Type',o:[['station','Station / airport'],['stay','Hotel / guest house'],['venue','Venue'],['other','Other']]},
@@ -1139,7 +1179,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v19-2026-12-15';
+const BUILD='v20-2026-12-15';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

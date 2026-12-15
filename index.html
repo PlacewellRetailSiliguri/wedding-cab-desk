@@ -95,6 +95,31 @@ main.signin h1{margin-bottom:6px}
 /* ===== Shared building blocks ===== */
 .note{font-size:14px;color:var(--mute)}
 .warn{color:var(--warn);font-weight:600}
+.alerts{background:var(--card);border:1.5px solid var(--warn);border-left-width:6px;border-radius:var(--r-card);padding:14px 16px;margin-bottom:14px}
+.alab{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--warn)}
+.alab .count{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:var(--warn);color:var(--on-warn);font-size:13px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+.alab+.arow{border-top:0;margin-top:4px;padding-top:6px}
+.arow.lvl2 b{color:var(--warn)}
+.gl{padding:2px 0 8px}.gl .row{margin-top:4px;gap:6px}.gl .st,.tk .st{display:inline-flex;align-items:center;gap:4px}
+.tk{margin-bottom:8px}.tk .sm{margin-top:4px;white-space:nowrap}
+.late{display:flex;gap:6px;align-items:center;color:var(--warn);font-weight:700;font-size:14px;margin-top:2px}
+.dyf{display:grid;gap:12px}.dyf label{display:grid;gap:4px;font-weight:600}
+#print{display:none}
+@page{margin:12mm}
+@media print{
+  body.printing{background:#fff!important}
+  body.printing>*:not(#print){display:none!important}
+  body.printing #print{display:block;color:#000;background:#fff;font:11pt/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  #print .pg{break-after:page;page-break-after:always}
+  #print .pg:last-child{break-after:auto;page-break-after:auto}
+  #print h1{font-size:16pt;margin:0}#print h2{font-size:14pt;margin:10pt 0 4pt}
+  #print .ph{border-bottom:1.5pt solid #000;padding-bottom:4pt;margin-bottom:6pt}
+  #print .ph p,#print .pnote,#print .who{margin:2pt 0;font-size:10pt;color:#222}
+  #print table{width:100%;border-collapse:collapse}#print th,#print td{border:1px solid #777;padding:4pt 5pt;text-align:left;vertical-align:top}
+  #print th{background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}#print small{color:#333}#print .tick{width:16mm}
+  #print tr{break-inside:avoid;page-break-inside:avoid}
+}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;align-items:end}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -137,6 +162,7 @@ pre,.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .track{position:relative;height:32px;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--h) - 1px),var(--line) 0 calc(100%/var(--h)))}
 .bar{position:absolute;top:3px;bottom:3px;border-radius:6px;font-size:12px;font-weight:700;line-height:26px;padding:0 6px;overflow:hidden;white-space:nowrap;color:#13242e;background:#7cc7dc;font-variant-numeric:tabular-nums}
 .bar.D{background:var(--mag);color:#fff}
+.bar.L{background:var(--ok);color:var(--on-ok)}
 .bar.dh{top:14px;bottom:14px;background:var(--brown);opacity:.6;padding:0}
 .axis{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--mute);margin-left:calc(var(--lab) + 10px);padding-bottom:4px;font-variant-numeric:tabular-nums}
 .gantt>.note{margin-bottom:0}
@@ -274,6 +300,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
   #map{height:52vh}
 }
 @media (max-width:700px){
+  .arow{grid-template-columns:minmax(0,1fr)}.arow .cbtns .btn{flex:1;min-width:0}
   :root{--lab:7em}
   .crow{grid-template-columns:minmax(0,1fr)}
   .cbtns .btn{flex:1;min-width:0}
@@ -328,7 +355,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 /* ===== Backend config: filled in at setup. Empty = demo mode (sample data in this browser only). ===== */
 const CFG={url:'https://zlnajqfumorszcxchpog.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsbmFqcWZ1bW9yc3pjeGNocG9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNTY1NjMsImV4cCI6MjExMjYzMjU2M30.byBQaRt3Oz5sy6JR72J-8FEhrrt6hhxyml5mjVnx_Gc'};
 const LIVE=!!(CFG.url&&CFG.key);
-const DEF={event:'Wedding',speed:24,arrWait:20,flightReport:120,trainReport:45,window:45,defTravel:40,gap:20,desk:''};
+const DEF={event:'Wedding',speed:24,arrWait:20,flightReport:120,trainReport:45,window:45,defTravel:40,gap:20,desk:'',lateMin:10,gpsMin:10};
 const DK='wcab-demo-v1',PK='wcab-pin';
 const $=s=>document.querySelector(s);
 /* Icons: Heroicons v2.2.0, 24px outline (MIT licence, Tailwind Labs, heroicons.com) */
@@ -377,6 +404,8 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 const nav=(lat,lng)=>'https://www.google.com/maps/dir/?api=1&destination='+lat+','+lng;
 const tel=p=>String(p||'').replace(/[^\d+]/g,'');
 const wa=(p,t)=>{let n=tel(p).replace(/^\+/,'');if(n.length===10)n='91'+n;return 'https://wa.me/'+n+'?text='+encodeURIComponent(t)};
+const telIN=p=>{const t=tel(p);return t.length===10?'+91'+t:t};
+const pclean=n=>String(n||'').replace(/\s*\(approx\.?\s*position\)\s*/i,' ').trim();
 
 /* ===== Data layer ===== */
 async function rpc(fn,args){
@@ -455,20 +484,21 @@ function plan(){
   const legs=[];
   for(const t of S.travels){
     if(!t.date||!t.time||!t.station||!t.stay)continue;
-    const T=+new Date(t.date+'T'+t.time),arr=t.dir!=='Departure',from=arr?t.station:t.stay,to=arr?t.stay:t.station,tr=travel(from,to);
-    const ready=arr?T+c.arrWait*M:T-((t.mode==='Flight'?+c.flightReport:+c.trainReport)+tr)*M;
-    let pax=+t.pax||1,k=0;while(pax>0){const n=Math.min(pax,maxSeats);legs.push({t,arr,from,to,tr,ready,pax:n,k:k++});pax-=n}
+    const lc=t.dir==='Local';if(lc&&t.station===t.stay)continue;
+    const T=+new Date(t.date+'T'+t.time),arr=t.dir!=='Departure'&&!lc,kind=lc?'L':arr?'A':'D',fwd=t.dir!=='Departure',from=fwd?t.station:t.stay,to=fwd?t.stay:t.station,tr=travel(from,to);
+    const ready=lc?T:arr?T+c.arrWait*M:T-((t.mode==='Flight'?+c.flightReport:+c.trainReport)+tr)*M;
+    let pax=+t.pax||1,k=0;while(pax>0){const n=Math.min(pax,maxSeats);legs.push({t,arr,kind,from,to,tr,ready,T,pax:n,k:k++});pax-=n}
   }
   legs.sort((a,b)=>a.ready-b.ready);
   const groups=[];
   for(const l of legs){
-    const g=groups.find(g=>g.arr===l.arr&&g.from===l.from&&g.to===l.to&&Math.abs(l.ready-g.first)<=c.window*M&&g.pax+l.pax<=maxSeats);
-    if(g){g.legs.push(l);g.pax+=l.pax}else groups.push({arr:l.arr,from:l.from,to:l.to,tr:l.tr,first:l.ready,pax:l.pax,legs:[l]});
+    const g=groups.find(g=>g.kind===l.kind&&g.from===l.from&&g.to===l.to&&Math.abs(l.ready-g.first)<=(l.kind==='L'?Math.min(15,+c.window):+c.window)*M&&g.pax+l.pax<=maxSeats);
+    if(g){g.legs.push(l);g.pax+=l.pax}else groups.push({arr:l.arr,kind:l.kind,from:l.from,to:l.to,tr:l.tr,first:l.ready,pax:l.pax,legs:[l]});
   }
   const trips=groups.map(g=>{
-    const F=3e5,pick=g.arr?Math.ceil(Math.max(...g.legs.map(l=>l.ready))/F)*F:Math.floor(Math.min(...g.legs.map(l=>l.ready))/F)*F;
+    const F=3e5,pick=g.kind==='L'?Math.min(...g.legs.map(l=>l.ready)):g.arr?Math.ceil(Math.max(...g.legs.map(l=>l.ready))/F)*F:Math.floor(Math.min(...g.legs.map(l=>l.ready))/F)*F;
     const id='T'+hash(g.legs.map(l=>l.t.id+'.'+l.k).sort().join('|'));
-    return {id,arr:g.arr,from:g.from,to:g.to,tr:g.tr,pick,end:pick+g.tr*M,pax:g.pax,date:ymd(new Date(pick)),legs:g.legs};
+    return {id,arr:g.arr,kind:g.kind,from:g.from,to:g.to,tr:g.tr,pick,due:g.arr?Math.min(...g.legs.map(l=>l.T)):pick,end:pick+g.tr*M,pax:g.pax,date:ymd(new Date(pick)),legs:g.legs};
   }).sort((a,b)=>a.pick-b.pick);
   const days={};
   for(const t of trips)(days[t.date]||(days[t.date]={date:t.date,trips:[]})).trips.push(t);
@@ -506,19 +536,97 @@ function plan(){
     d.toBook=R.extras.length;
     d.pool=Math.min(pack.used+pack.extras.length,spread.used+spread.extras.length);
     d.needed=d.pool+d.ded.length;d.guests=d.trips.reduce((a,t)=>a+t.pax,0);
-    d.arrivals=d.trips.filter(t=>t.arr).length;d.departures=d.trips.length-d.arrivals;
+    d.arrivals=d.trips.filter(t=>t.kind==='A').length;d.departures=d.trips.filter(t=>t.kind==='D').length;d.locals=d.trips.filter(t=>t.kind==='L').length;
   }
   return {trips,days:Object.values(days).sort((a,b)=>a.date<b.date?-1:1)};
 }
 const cabLabel=id=>{if(!id)return '—';if(id[0]==='X')return 'Extra cab '+id.slice(1)+' (to book)';const x=cab(id);return x?x.number+' · '+x.driver:'?'};
 const guestLine=t=>t.legs.map(l=>l.t.guest+' ('+l.pax+')').join(', ');
+/* guest phone: the ticket's own number, else the first linked guest's */
+const legPhone=l=>{if(String(l.t.phone||'').trim())return firstPhone(l.t.phone);for(const id of idsOf(l.t.guest_id)){const g=(S.guests||[]).find(x=>x.id===id);if(g&&g.phone)return firstPhone(g.phone)}return ''};
+/* original time of a ticket whose time was changed (kept in settings.sched) */
+const wasOf=t=>{const s=(cfg().sched||{})[t.id];if(!s||(s.date===t.date&&s.time===t.time))return '';return (s.date!==t.date?nice(s.date)+' ':'')+s.time};
+const tkLine=l=>l.t.dir==='Local'?'Local trip · leave '+l.t.time:(l.t.mode+' '+(l.t.ref||'')+' @ '+l.t.time);
+const rawCfg=()=>({...((S.settings||[]).find(s=>s.id==='main')?.data||{})});
+const kindWord=k=>k==='A'?'Pickup':k==='D'?'Drop':'Local';
+
+/* ===== Alerts: late drivers, missing GPS, unbooked cabs ===== */
+function alertList(P){const c=cfg(),M=6e4,now=Date.now(),L=(+c.lateMin||10)*M,G=(+c.gpsMin||10)*M,out=[],gpsDone=new Set();
+  for(const t of P.trips){if(t.end+30*M<now||t.due-3*36e5>now||!t.cab)continue;const s=tstate(t.id).status||'';if(s==='done')continue;
+    const when=hm(new Date(t.due)),where=pclean(pname(t.from)),who=guestLine(t);
+    if(t.cab[0]==='X'){if(now>=t.pick-120*M)out.push({lvl:2,t,text:`No cab booked for the ${hm(new Date(t.pick))} trip from ${where}`,sub:who,vend:1});continue}
+    const x=cab(t.cab);if(!x)continue;
+    if(!s&&now>=t.due-L){const mn=Math.round((now-t.due)/M);out.push({lvl:mn>=0?2:1,t,x,text:`${x.number} (${x.driver}) has not reached ${where}`,sub:(mn>0?mn+' min late':mn===0?'Due now':'Due in '+(-mn)+' min')+' · '+(t.kind==='A'?'arrives '+when:'pickup '+when)+' · '+who})}
+    else if(s==='reached'&&t.kind==='A'&&now>t.due+45*M)out.push({lvl:1,t,x,guest:1,text:`${x.driver} has waited ${Math.round((now-t.due)/M)} min at ${where}`,sub:'Guests are not in the cab yet. Check if the flight or train is late · '+who});
+    if(!gpsDone.has(x.id)&&now>=t.pick-30*M){const l=loc(x.id),age=l&&l.at?now-new Date(l.at):Infinity;
+      if(age>G){gpsDone.add(x.id);out.push({lvl:1,t,x,text:`No location from ${x.number} (${x.driver})`,sub:(age===Infinity?'Location never shared':'Last seen '+Math.round(age/M)+' min ago')+'. Ask the driver to open the link and keep it on screen.'})}}
+  }
+  return out.sort((a,b)=>b.lvl-a.lvl||a.t.pick-b.t.pick)}
+function alertPanel(P){const A=alertList(P);if(!A.length)return '';const c=cfg();
+  return `<section class="alerts" aria-label="Needs attention"><div class="alab">${ico('warn')}Needs attention now <span class="count">${A.length}</span></div>${A.map(a=>{
+    const ph=a.x?.phone,gp=a.guest?legPhone(a.t.legs[0]):'',msg=a.x?`Hi ${a.x.driver}, ${c.event} desk here. ${hm(new Date(a.t.pick))} trip: ${pclean(pname(a.t.from))} to ${pclean(pname(a.t.to))}. Where are you now?`:'';
+    const b=ph?`<a class="btn sm pri" href="tel:${esc(telIN(ph))}">${ico('call')}Call driver</a><a class="btn sm" href="${esc(wa(ph,msg))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a>`:a.vend&&c.vendorPhone?`<a class="btn sm pri" href="tel:${esc(telIN(c.vendorPhone))}">${ico('call')}Call cab coordinator</a>`:'';
+    return `<div class="arow lvl${a.lvl}"><div><b>${esc(a.text)}</b><div class="note">${esc(a.sub)}</div></div><div class="cbtns">${b}${gp?`<a class="btn sm" href="tel:${esc(telIN(gp))}">${ico('call')}Call guest</a>`:''}</div></div>`}).join('')}</section>`}
+
+/* ===== Cab details for guests on WhatsApp ===== */
+function guestMsg(t,l){const c=cfg(),x=cab(t.cab),tk=l.t,F=pclean(pname(t.from)),T=pclean(pname(t.to)),dt=nice(t.date),tm=hm(new Date(t.pick)),ref=tk.ref?' '+tk.ref:'';
+  const L=[`Namaste ${tk.guest},`,'',`Your cab for ${c.event} is booked.`,'',`Cab: ${x.number}${x.kind?' ('+x.kind+')':''}`,`Driver: ${x.driver}${x.phone?', '+fmtPhone(x.phone):''}`];
+  if(t.kind==='A')L.push(`Pickup: ${F}, ${dt}`,`Going to: ${T}`,'',`${tk.mode==='Flight'?'Your flight'+ref+' lands':'Your train'+ref+' arrives'} at ${tk.time}. The driver will meet you at the arrival exit. Please call him once you ${tk.mode==='Flight'?'land':'arrive'}.`);
+  else L.push(`Pickup: ${F}, ${dt} at ${tm}`,`Going to: ${T}`,'',t.kind==='D'?`Please be ready at the hotel reception by ${tm}.`:`Please be ready at ${F} by ${tm}.`);
+  if(c.desk)L.push('',`Travel desk: ${fmtPhone(c.desk)}`);
+  return L.join('\n')}
+const SENT='wcab-sent';
+const sentGet=()=>{try{return JSON.parse(localStorage.getItem(SENT)||'{}')||{}}catch(e){return {}}};
+const sentSet=(k,v)=>{try{const o=sentGet();o[k]=v;localStorage.setItem(SENT,JSON.stringify(o))}catch(e){}};
+function gmsgBtn(t,l){const ph=legPhone(l),k=l.t.id+'.'+l.k,sv=sentGet()[k],sig=t.cab+'@'+t.pick;let b;
+  if(!t.cab||t.cab[0]==='X')b='<span class="note">Book the cab first</span>';
+  else if(!ph)b='<span class="note">No guest phone</span>';
+  else b=`<a class="btn sm" data-gsent="${esc(k)}" data-sig="${esc(sig)}" href="${esc(wa(ph,guestMsg(t,l)))}" target="_blank" rel="noopener">${ico('wa')}${sv===sig?'Send again':'Send cab details'}</a>${sv===sig?`<span class="st done">${ico('check')}Sent</span>`:sv?'<span class="st miss">Cab or time changed</span>':''}`;
+  return `<div class="gl"><b>${esc(l.t.guest)}</b> <span class="note">(${l.pax})</span><div class="row">${b}</div></div>`}
+
+/* ===== Printable day sheet: desk copy + one page per cab ===== */
+function printDay(d){const c=cfg(),trs=d.trips,pp=l=>{const p=legPhone(l);return p?' · '+esc(fmtPhone(p)):''};
+  const route=t=>`${esc(pclean(pname(t.from)))} → ${esc(pclean(pname(t.to)))}`;
+  const gcell=(t,w)=>t.legs.map(l=>`${esc(l.t.guest)} (${l.pax})${pp(l)}<br><small>${esc(tkLine(l))}${w&&wasOf(l.t)?' · was '+esc(wasOf(l.t)):''}</small>`).join('<br>');
+  const head=`<div class="ph"><h1>${esc(c.event)}</h1><p>Cab sheet · ${esc(nice(d.date))}${c.desk?' · Travel desk '+esc(fmtPhone(c.desk)):''}</p></div>`;
+  const desk=`<section class="pg">${head}<h2>All trips (${trs.length})</h2><table><thead><tr><th>Leave</th><th>From → To</th><th>Guests</th><th>Cab</th></tr></thead><tbody>${trs.map(t=>{const x=t.cab&&t.cab[0]!=='X'?cab(t.cab):null;
+    return `<tr><td><b>${hm(new Date(t.pick))}</b><br><small>${kindWord(t.kind)}</small></td><td>${route(t)}</td><td>${gcell(t,1)}</td><td>${x?esc(x.number)+'<br><small>'+esc(x.driver)+(x.phone?' · '+esc(fmtPhone(x.phone)):'')+'</small>':esc(cabLabel(t.cab))}</td></tr>`}).join('')}</tbody></table></section>`;
+  const cabs=[...d.used,...d.extras.map(e=>({id:e.id,number:'Extra cab '+e.id.slice(1)+' (to book)',driver:'',phone:''}))];
+  const per=cabs.map(x=>{const mine=trs.filter(t=>t.cab===x.id);if(!mine.length)return '';
+    return `<section class="pg">${head}<h2>${esc(x.number)}</h2><p class="who">${esc(x.driver)}${x.phone?' · '+esc(fmtPhone(x.phone)):''} · ${mine.length} trip${mine.length>1?'s':''}</p><table><thead><tr><th>Leave</th><th>From → To</th><th>Guests</th><th>Done</th></tr></thead><tbody>${mine.map(t=>`<tr><td><b>${hm(new Date(t.pick))}</b><br><small>${kindWord(t.kind)}</small></td><td>${route(t)}</td><td>${gcell(t,0)}</td><td class="tick"></td></tr>`).join('')}</tbody></table></section>`}).join('');
+  let p=$('#print');if(!p){p=document.createElement('div');p.id='print';document.body.appendChild(p)}
+  p.innerHTML=`<p class="pnote">Printed ${esc(new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}. Times can change; the driver app always has the latest.</p>`+desk+per;
+  document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+  setTimeout(()=>window.print(),60)}
+
+/* ===== Time change (flight or train late, or a local trip moved) ===== */
+function delayBox(id){const t0=S.travels.find(x=>x.id===id);if(!t0)return;const dl=$('#dlg'),sc=(cfg().sched||{})[id],orig=sc||{date:t0.date,time:t0.time};
+  const L=t0.dir==='Local',lab=L?'New pickup time':t0.dir==='Departure'?'New departure time':'New arrival time';
+  dl.innerHTML=`<form method="dialog" id="dyf" class="dyf" novalidate><h3>Time change</h3><p><b>${esc(t0.guest)}</b> · ${esc(L?'Local trip':t0.mode+' '+(t0.ref||''))}<br><span class="note">Scheduled ${esc(nice(orig.date)+' at '+orig.time)}</span></p>
+   <div class="row"><label>${lab}<input type="time" id="dyt" value="${esc(t0.time)}" required></label><label>Date<input type="date" id="dyd" value="${esc(t0.date)}" required></label></div>
+   <div class="row" role="group" aria-label="Add to the time">${[15,30,60,120].map(n=>`<button type="button" class="sm" data-plus="${n}">+${n<60?n+' min':n/60+' h'}</button>`).join('')}</div>
+   <div class="row"><button class="pri" value="ok">${ico('check')}Save new time</button>${sc?`<button type="button" id="dyback">Back to ${esc(orig.time)}</button>`:''}<button value="x" formnovalidate>Cancel</button></div>
+   <p class="note">The cab plan and the driver's screen update by themselves.</p></form>`;
+  dl.showModal();
+  dl.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{const d=$('#dyd').value,tm=$('#dyt').value;if(!isD(d)||!/^\d\d:\d\d$/.test(tm))return;const x=new Date(d+'T'+tm);x.setMinutes(x.getMinutes()+(+b.dataset.plus));$('#dyd').value=ymd(x);$('#dyt').value=hm(x)});
+  const save=async(nd,nt)=>{try{await refresh();const t=S.travels.find(x=>x.id===id);if(!t)throw new Error('This ticket was deleted');
+      const raw=rawCfg(),sched={...(raw.sched||{})};if(!sched[id])sched[id]={date:t.date,time:t.time};const back=sched[id].date===nd&&sched[id].time===nt;
+      await api.upsert('travels',{...t,date:nd,time:nt});
+      if(back)delete sched[id];await api.upsert('settings',{id:'main',data:{...raw,sched}});
+      await refresh();render();
+      const P=plan(),tr=P.trips.find(x=>x.legs.some(l=>l.t.id===id)),x=tr&&tr.cab&&tr.cab[0]!=='X'?cab(tr.cab):null;
+      const txt=x?`${cfg().event} desk: ${t.guest} – ${t.dir==='Local'?'local trip':t.mode+' '+(t.ref||'')} is now at ${nt}${nd!==t.date?' on '+nice(nd):''}. Your pickup is now ${hm(new Date(tr.pick))} at ${pclean(pname(tr.from))}. The app is updated.`:'';
+      dl.innerHTML=`<p><b>${back?'Back to the scheduled time':'New time saved'}: ${esc(nice(nd)+' '+nt)}.</b></p>${tr?`<p class="note">Cab now leaves ${esc(hm(new Date(tr.pick)))} · ${esc(cabLabel(tr.cab))}</p>`:''}<div class="row">${x&&x.phone?`<a class="btn pri" href="${esc(wa(x.phone,txt))}" target="_blank" rel="noopener">${ico('wa')}Tell the driver on WhatsApp</a>`:''}<button id="dx">Close</button></div>`;$('#dx').onclick=()=>dl.close()}catch(err){toast(err.message)}};
+  $('#dyf').onsubmit=e=>{e.preventDefault();if(e.submitter?.value!=='ok'){dl.close();return}const nd=$('#dyd').value,nt=$('#dyt').value;if(!isD(nd)||!/^\d\d:\d\d$/.test(nt)){toast('Enter a date and a time');return}save(nd,nt)};
+  if($('#dyback'))$('#dyback').onclick=()=>save(orig.date,orig.time);
+}
 
 /* ===== Publish schedule to drivers ===== */
 let lastPub='';
 async function autoPublish(P){
   const rows=S.cabs.map(x=>({id:x.id,trips:P.trips.filter(t=>t.cab===x.id).map(t=>{const F=place(t.from)||{},T=place(t.to)||{};
-    return {id:t.id,date:t.date,pick:t.pick,end:t.end,arr:t.arr,pax:t.pax,from:{name:F.name,lat:F.lat,lng:F.lng},to:{name:T.name,lat:T.lat,lng:T.lng},
-      guests:t.legs.map(l=>({name:l.t.guest,phone:l.t.phone,pax:l.pax,mode:l.t.mode,ref:l.t.ref,time:l.t.time}))}})}));
+    return {id:t.id,date:t.date,pick:t.pick,end:t.end,arr:t.arr,kind:t.kind,pax:t.pax,from:{name:F.name,lat:F.lat,lng:F.lng},to:{name:T.name,lat:T.lat,lng:T.lng},
+      guests:t.legs.map(l=>{const w=wasOf(l.t);return {name:l.t.guest,phone:legPhone(l),pax:l.pax,mode:l.t.mode,ref:l.t.ref,time:l.t.time,...(w?{was:w}:{})}})}})}));
   const h=hash(JSON.stringify(rows));if(h===lastPub)return;
   try{await api.publish(rows);lastPub=h;const e=$('#pubst');if(e)e.textContent='Drivers have the latest schedule'}catch(e){const el=$('#pubst');if(el)el.textContent='Could not update drivers: '+e.message}
 }
@@ -548,12 +656,13 @@ function render(){
     const crow=(n,p,w)=>`<div class="crow"><div class="cwho"><b>${esc(n)}</b><span class="cnum">${esc(fmtPhone(p))}</span>${w?'<span class="st miss">Number to confirm</span>':''}</div>${btns(n,p)}</div>`;
     let h='';if(c.vendorPhone)h+=`<section class="contacts"><div class="clab">${ico('car')}Cab coordinator – all taxi bookings & changes</div>${crow(c.vendorName||'Cab coordinator',c.vendorPhone,false)}</section>`;
     if(team.length)h+=`<section class="contacts"><div class="clab">${ico('guests')}${esc(team[0][1]||'Team')} – support on the ground</div>${team.map(([n,r,p])=>crow(n,p,odd(p))).join('')}</section>`;
-    h+=stayPanel();if(h){$('#main').insertAdjacentHTML('afterbegin',h);wireStay()}}
+    h+=stayPanel();if(h){$('#main').insertAdjacentHTML('afterbegin',h);wireStay()}
+    const al=alertPanel(P);if(al)$('#main').insertAdjacentHTML('afterbegin','<div id="alertbox">'+al+'</div>')}
   autoPublish(P);
 }
-function daysTable(P){return `<h2>Cabs needed per date</h2>
-  <div class="scroll"><table class="stack days"><thead><tr><th>Date</th><th>Pickups</th><th>Drops</th><th>Guests</th><th>Pickup/drop cabs</th><th>Dedicated</th><th>Total cabs</th><th>Drivers on duty</th></tr></thead><tbody>
-  ${P.days.map(x=>`<tr><td>${nice(x.date)}</td><td>${x.arrivals||0}</td><td>${x.departures||0}</td><td>${x.guests||0}</td><td>${x.pool}${x.toBook?` <span class="warn">(+${x.toBook} to book)</span>`:''}</td><td>${x.ded.length||'–'}</td><td><b>${x.needed}</b></td><td>${[...x.used,...x.ded].map(c=>esc(c.driver)).join(', ')||'—'}</td></tr>`).join('')}
+function daysTable(P){const hl=P.days.some(x=>x.locals);return `<h2>Cabs needed per date</h2>
+  <div class="scroll"><table class="stack days"><thead><tr><th>Date</th><th>Pickups</th><th>Drops</th>${hl?'<th>Local trips</th>':''}<th>Guests</th><th>Pickup/drop cabs</th><th>Dedicated</th><th>Total cabs</th><th>Drivers on duty</th></tr></thead><tbody>
+  ${P.days.map(x=>`<tr><td>${nice(x.date)}</td><td>${x.arrivals||0}</td><td>${x.departures||0}</td>${hl?`<td>${x.locals||0}</td>`:''}<td>${x.guests||0}</td><td>${x.pool}${x.toBook?` <span class="warn">(+${x.toBook} to book)</span>`:''}</td><td>${x.ded.length||'–'}</td><td><b>${x.needed}</b></td><td>${[...x.used,...x.ded].map(c=>esc(c.driver)).join(', ')||'—'}</td></tr>`).join('')}
   </tbody></table></div>`}
 function rPlan(P){
   const m=$('#main');
@@ -572,7 +681,7 @@ function rPlan(P){
   <div class="kpis">
     <div class="kpi ${short>0?'bad':''}"><b>${d.needed}</b>cabs needed on ${nice(d.date)}${d.ded.length?` (${d.pool} for pickups/drops + ${d.ded.length} dedicated)`:''}</div>
     <div class="kpi"><b>${d.avail.length}</b>pool cabs booked for pickups/drops</div>
-    <div class="kpi"><b>${d.trips.length}</b>trips · ${d.arrivals} pickups, ${d.departures} drops</div>
+    <div class="kpi"><b>${d.trips.length}</b>trips · ${d.arrivals} pickups, ${d.departures} drops${d.locals?`, ${d.locals} local`:''}</div>
     <div class="kpi"><b>${d.guests}</b>guests moved</div>
   </div>
   ${dedTxt}
@@ -584,20 +693,23 @@ function rPlan(P){
   <div class="gantt"><div class="gin"><div class="axis"><span>${hm(lo0)}</span><span>${hm(new Date(lo+Math.round(H/2)*36e5))}</span><span>${hm(hi0)}</span></div>
   ${rows.map(r=>`<div class="gr"><div><b>${esc(r.label)}</b><div class="note">${esc(r.sub)}</div></div><div class="track" style="--h:${H}">${r.s.trips.map(t=>{
      const dh=t.dh?`<div class="bar dh" style="left:${pct(t.pick-t.dh*6e4)};width:${wid(t.dh*6e4)}" title="Empty run to pickup"></div>`:'';
-     return dh+`<div class="bar ${t.arr?'A':'D'}" style="left:${pct(t.pick)};width:${wid(t.end-t.pick)}" title="${esc(hm(new Date(t.pick))+' '+pname(t.from)+' → '+pname(t.to)+': '+guestLine(t))}">${hm(new Date(t.pick))} ${esc(t.arr?'Pickup':'Drop')}</div>`}).join('')}</div></div>`).join('')}
-  </div><p class="note">Blue = station pickup to hotel. Pink = hotel to station drop. Brown line = empty run to the next pickup.</p></div>
+     return dh+`<div class="bar ${t.kind}" style="left:${pct(t.pick)};width:${wid(t.end-t.pick)}" title="${esc(hm(new Date(t.pick))+' '+pname(t.from)+' → '+pname(t.to)+': '+guestLine(t))}">${hm(new Date(t.pick))} ${esc(kindWord(t.kind))}</div>`}).join('')}</div></div>`).join('')}
+  </div><p class="note">Blue = station pickup to hotel. Pink = hotel to station drop. Green = local trip, such as hotel to venue. Brown line = empty run to the next pickup.</p></div>
   <h2>Trips on ${nice(d.date)}</h2>
-  <div class="row" style="margin-bottom:8px"><button class="sm" id="copyday">${ico('copy')}Copy day sheet</button></div>
+  <div class="row" style="margin-bottom:8px"><button class="sm" id="copyday">${ico('copy')}Copy day sheet</button><button class="sm" id="printday">${ico('pdf')}Print day sheet</button></div>
   <table class="stack"><thead><tr><th>Leave</th><th>From → To</th><th>Guests</th><th>Ticket</th><th>Cab</th><th>Status</th></tr></thead><tbody>
   ${d.trips.map(t=>{const ts=tstate(t.id);return `<tr><td><b>${hm(new Date(t.pick))}</b><div class="note">${t.tr} min drive</div></td>
-   <td>${esc(pname(t.from))} → ${esc(pname(t.to))}</td><td>${esc(guestLine(t))}<div class="note">${t.pax} pax</div></td>
-   <td>${t.legs.map(l=>esc(l.t.mode+' '+l.t.ref+' @ '+l.t.time)).join('<br>')}</td>
+   <td>${esc(pname(t.from))} → ${esc(pname(t.to))}${t.kind==='L'?'<div class="note">Local trip</div>':''}</td><td>${t.legs.map(l=>gmsgBtn(t,l)).join('')}<div class="note">${t.pax} pax</div></td>
+   <td>${t.legs.map(l=>{const w=wasOf(l.t);return `<div class="tk">${esc(tkLine(l))}${w?` <span class="st miss">Time changed · was ${esc(w)}</span>`:''}<div><button class="sm" data-dly="${esc(l.t.id)}">${ico('empty')}Time change</button></div></div>`}).join('')}</td>
    <td><select data-lock="${t.id}" aria-label="Cab for trip">${!t.cab||t.cab[0]==='X'?`<option value="">${esc(cabLabel(t.cab))}</option>`:'<option value="">Auto</option>'}${d.avail.map(x=>`<option value="${x.id}" ${t.cab===x.id?'selected':''}>${esc(x.number+' · '+x.driver)}${t.cab===x.id&&!t.locked?' (auto)':''}</option>`).join('')}</select>${t.warn?`<div class="warn">${esc(t.warn)}</div>`:''}</td>
    <td>${ts.status?`<span class="st ${esc(ts.status)}">${esc({reached:'At pickup',onboard:'Guests in cab',done:'Dropped'}[ts.status]||ts.status)}</span>`:'<span class="note">Planned</span>'}</td></tr>`}).join('')}
   </tbody></table>
   `+daysTable(P);
   m.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selDate=b.dataset.date;render()});
   m.querySelectorAll('[data-lock]').forEach(s=>s.onchange=async()=>{try{await api.lock(s.dataset.lock,s.value);await refresh();render();toast(s.value?'Cab fixed for this trip':'Back to auto')}catch(e){toast(e.message)}});
+  $('#printday').onclick=()=>printDay(d);
+  m.querySelectorAll('[data-dly]').forEach(b=>b.onclick=()=>delayBox(b.dataset.dly));
+  m.querySelectorAll('[data-gsent]').forEach(a=>a.addEventListener('click',()=>{sentSet(a.dataset.gsent,a.dataset.sig);setTimeout(()=>{if(!$('dialog[open]'))render()},400)}));
   $('#copyday').onclick=()=>{const txt=`${cfg().event} cab sheet – ${nice(d.date)}\n`+d.trips.map(t=>`${hm(new Date(t.pick))} | ${pname(t.from)} → ${pname(t.to)} | ${guestLine(t)} | ${cabLabel(t.cab)}`).join('\n');
     navigator.clipboard.writeText(txt).then(()=>toast('Day sheet copied – paste into WhatsApp'),()=>toast('Copy blocked by browser'))};
 }
@@ -605,7 +717,7 @@ function nextTrip(cid){const now=Date.now(),P=plan();return P.trips.filter(t=>t.
 function cabStatus(cid){const l=loc(cid);if(!l||!l.at)return 'off';const s=(Date.now()-new Date(l.at))/1000;return s<180?'on':s<1800?'stale':'off'}
 function rMap(){
   const m=$('#main');
-  m.innerHTML=`<div class="live"><div><div id="map" role="region" aria-label="Map of cabs"></div>
+  m.innerHTML=`<div id="alertbox"></div><div class="live"><div><div id="map" role="region" aria-label="Map of cabs"></div>
    <div class="form" style="margin-top:12px"><label>Find nearest cab to<select id="near">${S.places.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><button id="nearbtn">${ico('find')}Find</button></div><div id="nearres"></div></div>
    <div class="cablist" id="cablist"></div></div>`;
   if(!window.L){$('#map').textContent='Map library did not load. Check internet.';}
@@ -621,6 +733,7 @@ function rMap(){
          .bindPopup(`<b>${esc(x.number)}</b><br>${esc(x.driver)}<br>Seen ${esc(ago(l.at))}`).addTo(mapLayer)}
       if(!draw.fit&&pts.length){mapObj.fitBounds(pts,{padding:[30,30]});draw.fit=1}
     }
+    {const ab=$('#alertbox');if(ab)ab.innerHTML=alertPanel(plan())}
     $('#cablist').innerHTML=S.cabs.map(x=>{const l=loc(x.id),st=cabStatus(x.id),n=nextTrip(x.id),msg=S.messages.find(q=>q.id===x.id);
       return `<div class="cab"><div class="row"><span class="dot ${st}"></span><b>${esc(x.number)}</b><span class="note">${esc(x.driver)} · ${esc(x.kind)} ${esc(x.seats)} seats</span></div>
       <div class="note">GPS ${esc(ago(l?.at))}${l?.speed?` · ${Math.round(l.speed*3.6)} km/h`:''}</div>
@@ -682,22 +795,30 @@ function crud(table,fields,cols,opts={}){
 function confirmBox(q,yes){const dl=$('#dlg');dl.innerHTML=`<p>${esc(q)}</p><div class="row"><button class="pri" id="y">Yes</button><button id="n">No</button></div>`;dl.showModal();$('#y').onclick=()=>{dl.close();yes()};$('#n').onclick=()=>dl.close()}
 const stations=()=>S.places.filter(p=>p.kind==='station').map(p=>[p.id,p.name]);
 const stays=()=>S.places.filter(p=>p.kind!=='station').map(p=>[p.id,p.name]);
+const fromPlaces=()=>[...stations(),...stays()];
+function tkCheck(r){const E={};if(r.dir==='Local'){r.mode='Local';if(r.station===r.stay)E.stay='Pick a different place from the pickup point.'}
+  else{if(r.mode==='Local')r.mode='Train';if(!stations().some(s=>s[0]===r.station))E.station='Choose a station or airport. For hotel to venue trips, set Type to Local trip.'}return E}
+function tkForm(){const f=$('#cf');if(!f)return;const dir=f.querySelector('[name=dir]');if(!dir)return;const lab=n=>f.querySelector(`[name=${n}]`)?.closest('label');
+  const set=(n,t)=>{const l=lab(n);if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.nodeValue=t};
+  const u=()=>{const L=dir.value==='Local';set('station',L?'From':'Station / airport');set('stay',L?'To':'Hotel / venue');set('time',L?'Leave at':'Arrival or departure time');
+    ['mode','ref'].forEach(n=>{const l=lab(n);if(l)l.style.display=L?'none':''})};
+  dir.addEventListener('change',u);u()}
 function rTickets(){
   crud('travels',[
     {k:'guest',l:'Guest / family',req:1},{k:'pax',l:'People',t:'number',d:1},{k:'phone',l:'Guest phone',t:'tel'},
-    {k:'dir',l:'Type',o:['Arrival','Departure']},{k:'mode',l:'By',o:['Train','Flight']},{k:'ref',l:'Train / flight no.',ph:'12343 or 6E 6721'},
-    {k:'station',l:'Station / airport',o:stations},{k:'stay',l:'Hotel / venue',o:stays},{k:'date',l:'Date',t:'date',req:1},{k:'time',l:'Arrival or departure time',t:'time',req:1},{k:'notes',l:'Notes'}],
-    [['Guest',r=>`<b>${esc(r.guest)}</b><div class="note">${esc(r.pax)} pax ${r.phone?'· '+esc(r.phone):''}</div>`],['Type',r=>esc(r.dir+' · '+r.mode+' '+(r.ref||''))],
-     ['When',r=>esc(nice(r.date)+' '+(r.time||'time TBC'))],['Route',r=>esc(r.dir==='Departure'?pname(r.stay)+' → '+pname(r.station):pname(r.station)+' → '+pname(r.stay))],['Guests on ticket',r=>{const ids=idsOf(r.guest_id),gs=ids.map(id=>(S.guests||[]).find(g=>g.id===id)).filter(Boolean);return `${gs.length?`<div class="note">${gs.map(g=>esc(g.name)).join('<br>')}</div>`:'<span class="note">None linked</span>'}<button class="sm" data-tg="${esc(r.id)}" style="margin-top:4px">${ico('link')}Link guests</button>`}],['File',r=>r.doc_id?`<button class="sm" data-view="${esc(r.doc_id)}">${ico('show')}View ticket</button>`:'<span class="note">—</span>']],
-    {noun:'tickets',head:'<div class="row" style="margin-bottom:10px"><button class="pri" id="tkup">'+ico('upload')+'Upload tickets (PDF / screenshots)</button></div><p class="note">Upload ticket files above, or enter each guest party’s train or flight once. Times are the scheduled arrival (for pickups) or departure (for drops). The plan updates instantly.</p>',
+    {k:'dir',l:'Type',o:[['Arrival','Arrival'],['Departure','Departure'],['Local','Local trip (hotel ↔ venue)']]},{k:'mode',l:'By',o:['Train','Flight']},{k:'ref',l:'Train / flight no.',ph:'12343 or 6E 6721'},
+    {k:'station',l:'Station / airport',o:fromPlaces},{k:'stay',l:'Hotel / venue',o:stays},{k:'date',l:'Date',t:'date',req:1},{k:'time',l:'Arrival or departure time',t:'time',req:1},{k:'notes',l:'Notes'}],
+    [['Guest',r=>`<b>${esc(r.guest)}</b><div class="note">${esc(r.pax)} pax ${r.phone?'· '+esc(r.phone):''}</div>`],['Type',r=>esc(r.dir==='Local'?'Local trip':r.dir+' · '+r.mode+' '+(r.ref||''))],
+     ['When',r=>{const w=wasOf(r);return esc(nice(r.date)+' '+(r.time||'time TBC'))+(w?`<div><span class="st miss">Time changed · was ${esc(w)}</span></div>`:'')+(r.date&&r.time?`<div><button class="sm" data-dly="${esc(r.id)}" style="margin-top:4px">${ico('empty')}Time change</button></div>`:'')}],['Route',r=>esc(r.dir==='Departure'?pname(r.stay)+' → '+pname(r.station):pname(r.station)+' → '+pname(r.stay))],['Guests on ticket',r=>{const ids=idsOf(r.guest_id),gs=ids.map(id=>(S.guests||[]).find(g=>g.id===id)).filter(Boolean);return `${gs.length?`<div class="note">${gs.map(g=>esc(g.name)).join('<br>')}</div>`:'<span class="note">None linked</span>'}<button class="sm" data-tg="${esc(r.id)}" style="margin-top:4px">${ico('link')}Link guests</button>`}],['File',r=>r.doc_id?`<button class="sm" data-view="${esc(r.doc_id)}">${ico('show')}View ticket</button>`:'<span class="note">—</span>']],
+    {noun:'tickets',check:tkCheck,head:'<div class="row" style="margin-bottom:10px"><button class="pri" id="tkup">'+ico('upload')+'Upload tickets (PDF / screenshots)</button></div><p class="note">Upload ticket files above, or enter each guest party’s train or flight once. Times are the scheduled arrival (for pickups) or departure (for drops). For hotel to venue runs, choose Type: Local trip and give the time the cab should leave. If a flight or train runs late, use Time change. The plan updates instantly.</p>',
      mid:`<details style="margin-top:12px"><summary>Bulk add: paste from Excel / Google Sheets</summary><p class="note">One ticket per line, columns in this order (comma or tab separated):<br>Guest, People, Phone, Arrival/Departure, Train/Flight, Number, Station name, Hotel name, Date (YYYY-MM-DD or DD-MM-YYYY), Time (HH:MM)</p>
        <textarea id="bulk" placeholder="Sharma family, 4, 98xxxxxxxx, Arrival, Train, 12343, NJP Railway Station, Guest hotel 1, 22-01-2027, 08:05"></textarea><button id="bulkbtn" style="margin-top:8px">Import lines</button><div id="bulkres" class="note"></div></details>`,
-     after:draw=>{$('#tkup').onclick=bulkTickets;document.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const r=S.travels.find(x=>x.id===b.dataset.tg);pickGuests('Guests on '+(r.ref||r.mode)+' · '+nice(r.date||''),idsOf(r.guest_id),async ids=>{await api.upsert('travels',{...r,guest_id:ids.join(',')||null});if(r.doc_id)await linkDoc(r.doc_id,ids)})});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>viewDoc(b.dataset.view));$('#bulkbtn').onclick=async()=>{const lines=$('#bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean);let ok=0,bad=[];
+     after:draw=>{$('#tkup').onclick=bulkTickets;tkForm();document.querySelectorAll('[data-dly]').forEach(b=>b.onclick=()=>delayBox(b.dataset.dly));document.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{const r=S.travels.find(x=>x.id===b.dataset.tg);pickGuests('Guests on '+(r.ref||r.mode)+' · '+nice(r.date||''),idsOf(r.guest_id),async ids=>{await api.upsert('travels',{...r,guest_id:ids.join(',')||null});if(r.doc_id)await linkDoc(r.doc_id,ids)})});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>viewDoc(b.dataset.view));$('#bulkbtn').onclick=async()=>{const lines=$('#bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean);let ok=0,bad=[];
        const find=n=>{n=(n||'').trim().toLowerCase();return S.places.find(p=>p.name.toLowerCase()===n)||S.places.find(p=>p.name.toLowerCase().startsWith(n)||n.startsWith(p.name.toLowerCase().split(' ')[0]))};
        for(const ln of lines){const c=ln.split(/\t|,/).map(s=>s.trim());if(c.length<10){bad.push(ln);continue}
          let[g,px,ph,dir,mode,ref,st,stay,date,time]=c;const m=date.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);if(m)date=m[3]+'-'+p2(m[2])+'-'+p2(m[1]);
          const S1=find(st),S2=find(stay);if(!S1||!S2||!/^\d{4}-\d\d-\d\d$/.test(date)){bad.push(ln);continue}
-         try{await api.upsert('travels',{id:uid(),guest:g,pax:+px||1,phone:ph,dir:/^d/i.test(dir)?'Departure':'Arrival',mode:/^f/i.test(mode)?'Flight':'Train',ref,station:S1.id,stay:S2.id,date,time:time.padStart(5,'0'),notes:''});ok++}catch(e){bad.push(ln)}}
+         try{await api.upsert('travels',{id:uid(),guest:g,pax:+px||1,phone:ph,dir:/^d/i.test(dir)?'Departure':/^l/i.test(dir)?'Local':'Arrival',mode:/^l/i.test(dir)?'Local':/^f/i.test(mode)?'Flight':'Train',ref,station:S1.id,stay:S2.id,date,time:time.padStart(5,'0'),notes:''});ok++}catch(e){bad.push(ln)}}
        await refresh();$('#bulkres').textContent=`Imported ${ok}. ${bad.length?'Skipped '+bad.length+' (check place names exist in Places, and date format): '+bad.slice(0,3).join(' | '):''}`;S.travels=S.travels;rTickets();}}});
 }
 const link=x=>location.origin+location.pathname+'?cab='+encodeURIComponent(x.token);
@@ -1104,14 +1225,14 @@ async function viewDoc(id){
 }
 function rSettings(){
   const c=cfg(),F=[['event','Event name','text'],['vendorName','Cab coordinator name (shown on Cab plan)','text'],['vendorPhone','Cab coordinator phone','tel'],['team','Team contacts – one per line: Name | Team | Phone','textarea'],['desk','Travel desk phone (shown to drivers)','tel'],['speed','Average road speed, km/h','number'],['arrWait','Minutes after arrival before cab leaves (luggage)','number'],
-    ['flightReport','Reach airport before flight, minutes','number'],['trainReport','Reach station before train, minutes','number'],['window','Share a cab if arrivals are within, minutes','number'],['defTravel','Drive time when a place has no position, minutes','number'],['gap','Gap between a cab\'s trips (delays, luggage), minutes','number']];
+    ['flightReport','Reach airport before flight, minutes','number'],['trainReport','Reach station before train, minutes','number'],['window','Share a cab if arrivals are within, minutes','number'],['defTravel','Drive time when a place has no position, minutes','number'],['gap','Gap between a cab\'s trips (delays, luggage), minutes','number'],['lateMin','Alert if a driver has not reached pickup, minutes before','number'],['gpsMin','Alert if a cab on a trip sends no location for, minutes','number']];
   $('#main').innerHTML=`<h2>Planning rules</h2><form class="form" id="setf">${F.map(([k,l,t])=>t==='textarea'?`<label style="grid-column:1/-1">${l}<textarea name="${k}" style="min-height:80px">${esc(c[k]||'')}</textarea></label>`:`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k]??'')}"></label>`).join('')}<div><button class="pri">Save</button></div></form>
   <h2>Data</h2><p class="note">${LIVE?'Live mode: everything is stored in your Supabase database and shared with drivers.':'Demo mode: data lives only in this browser. Driver links work only on this same device until the live database is connected.'}</p>
   ${LIVE&&S.owner?`<h2>Team logins</h2><p class="note">Give each planner their own PIN. Uploads show who added them. Remove a PIN to cut access at once.</p><div id="staff" class="note">Loading…</div>
   <form class="form" id="stf" style="margin-top:10px"><label>Planner name<input id="stn" required placeholder="e.g. Rohit (travel desk)"></label><button class="pri">Create PIN</button></form>
   <h2>Owner PIN</h2><form class="form" id="opf"><label>New owner PIN (6–10 digits)<input id="opn" inputmode="numeric" pattern="\\d{6,10}" required></label><button>Change owner PIN</button></form>`:''}
   ${LIVE?'<h2>This device</h2><button id="logout">Sign out of admin on this device</button>':'<button id="reset">Reset sample data</button> <button id="clear">Start empty (remove sample data)</button>'}`;
-  $('#setf').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),data={...c};for(const[k,,t]of F){const v=fd.get(k);data[k]=t==='number'?+v:v}
+  $('#setf').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);await refresh();const data={...cfg()};for(const[k,,t]of F){const v=fd.get(k);data[k]=t==='number'?+v:v}
     try{await api.upsert('settings',{id:'main',data});await refresh();shell();render();toast('Saved')}catch(err){toast(err.message)}};
   if($('#reset'))$('#reset').onclick=()=>confirmBox('Replace everything with sample data?',async()=>{dset(sample());await refresh();shell();render()});
   if($('#clear'))$('#clear').onclick=()=>confirmBox('Remove all sample tickets, cabs and places?',async()=>{dset({places:[],travels:[],cabs:[],trip_state:[],locations:[],messages:[],published:[],settings:[{id:'main',data:DEF}]});await refresh();shell();render()});
@@ -1171,7 +1292,7 @@ async function startDriver(tok){
         return `<article class="trip${s?' is-'+esc(s):''}${i===0?' first':''}">
         <div class="trip-top"><span class="badge">${t.date===today?'Today':esc(nice(t.date))}</span><span class="ttime">${hm(d)}</span><span class="pax">${ico('guests')}${esc(t.pax)} guest${+t.pax===1?'':'s'}</span></div>
         <ol class="route"><li class="${s==='onboard'?'past':''}"><span class="lbl">Pickup</span><b>${esc(t.from.name)}</b></li><li><span class="lbl">Drop</span><b>${esc(t.to.name)}</b></li></ol>
-        <ul class="guests">${t.guests.map(g=>`<li><div><b>${esc(g.name)}</b> <span class="note">(${esc(g.pax)})</span><div class="note">${esc(g.mode+' '+(g.ref||'')+' '+(g.time||''))}</div></div>${g.phone?`<a class="btn sm callbtn" href="tel:${esc(tel(g.phone))}" aria-label="Call ${esc(g.name)}">${ico('call')}Call</a>`:''}</li>`).join('')}</ul>
+        <ul class="guests">${t.guests.map(g=>`<li><div><b>${esc(g.name)}</b> <span class="note">(${esc(g.pax)})</span><div class="note">${esc(g.mode==='Local'?'Local trip · leave '+(g.time||''):g.mode+' '+(g.ref||'')+' '+(g.time||''))}</div>${g.was?`<div class="late">${ico('warn')}Time changed: now ${esc(g.time)}, was ${esc(g.was)}</div>`:''}</div>${g.phone?`<a class="btn sm callbtn" href="tel:${esc(tel(g.phone))}" aria-label="Call ${esc(g.name)}">${ico('call')}Call</a>`:''}</li>`).join('')}</ul>
         <ol class="steps" aria-label="Trip progress">${ORDER.map((x,j)=>`<li class="${j<=k?'done':j===k+1?'now':''}"><span class="sn">${j<=k?ico('check'):j+1}</span>${BTN[x]}</li>`).join('')}</ol>
         <div class="acts">${num(dest.lat)?`<a class="navbtn" href="${nav(dest.lat,dest.lng)}" target="_blank" rel="noopener">${ico('nav')}Navigate to ${s==='onboard'?'drop':'pickup'}</a>`:''}
         <button class="pri go" data-s="${nx}" data-t="${esc(t.id)}">${ico(BI[nx])}${BTN[nx]}</button>
@@ -1189,7 +1310,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v21-2026-12-15';
+const BUILD='v22-2026-12-15';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

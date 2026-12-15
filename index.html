@@ -60,7 +60,11 @@ header.desk{padding-bottom:6px}
 .mark{flex:none;width:18px;height:18px;border-radius:50%;border:5px solid var(--mag);background:#fbfbf2}
 header .top>.badge{margin-left:auto}
 .badge{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:700;background:#bfe3ee;color:#13242e;white-space:nowrap}
-.badge.live{background:var(--live);color:#04210f}
+.badge.live{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 10px;background:rgba(47,191,113,.16);color:#c9f5dc;border:1px solid rgba(47,191,113,.55)}
+.ping{position:relative;flex:none;width:9px;height:9px}
+.ping::before,.ping::after{content:"";position:absolute;inset:0;border-radius:50%;background:#2fbf71}
+.ping::before{animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite}
+@keyframes ping{75%,100%{transform:scale(2.8);opacity:0}}
 nav.tabs{position:sticky;top:0;z-index:50;display:flex;gap:6px;overflow-x:auto;background:var(--navy);padding:8px max(16px,calc((100% - 1240px)/2 + 16px)) 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{flex:none;border:0;border-radius:99px;background:transparent;color:#bfe3ee;min-height:40px;padding:6px 15px}
@@ -151,6 +155,20 @@ dialog::backdrop{background:rgba(8,18,24,.6)}
 dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#13242e;color:#fbfbf2;padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.14);z-index:9999;display:none;max-width:min(92vw,480px);box-shadow:0 10px 30px rgba(0,0,0,.3);font-weight:600}
 
+/* booked days */
+.dchips{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{display:inline-grid;gap:0;padding:4px 10px;border-radius:10px;background:var(--sea);color:var(--ink);line-height:1.25}
+.dchip b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dchip small{font-size:12px;color:var(--mute);font-weight:600}
+.dchip.all{background:var(--land);border:1px dashed var(--line);font-size:14px;font-weight:600}
+.dchip.bad{background:var(--warn);color:var(--on-warn)}
+.lab{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600;grid-column:1/-1}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.day{flex:none;display:grid;gap:0;min-width:56px;min-height:64px;padding:6px 8px;border-radius:12px;line-height:1.15;text-align:center}
+.day b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.day small{font-size:11px;font-weight:600;color:var(--mute)}
+.day.on{background:var(--sea);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.daypick .note{font-weight:500}
 /* uploads */
 .bi{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}
 .pickbtn{display:flex;gap:8px;align-items:center;justify-content:center;min-height:56px;border:2px dashed var(--mag);border-radius:12px;color:var(--mag);font-weight:800;font-size:17px;cursor:pointer;position:relative}
@@ -159,7 +177,18 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 #bfoot{position:sticky;bottom:-20px;background:var(--card);padding:10px 0;border-top:1px solid var(--line)}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:8px;align-items:end}.tg label{font-size:12px;gap:2px}.tg input,.tg select{min-height:42px;padding:6px 10px;font-size:16px}.tg .w2{grid-column:span 2}
 
-/* cab coordinator panel */
+/* contact cards: cab coordinator and team */
+.contacts{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:14px}
+.clab{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}
+.clab+.crow{border-top:0;margin-top:2px;padding-top:4px}
+.cwho{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.cwho b{font-size:19px;line-height:1.25}
+.cnum{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.cwho .st{align-self:center}
+.cbtns{display:flex;gap:8px}
+.cbtns .btn{min-width:124px}
+/* cab coordinator panel (old) */
 .vend{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:var(--navy);color:#fbfbf2;border-radius:var(--r-card);padding:14px 16px;margin-bottom:14px}
 .vend .btn{min-height:46px}
 .vend:not(.alt) .btn:not(.pri){background:transparent;color:#fbfbf2;border-color:rgba(251,251,242,.45)}
@@ -241,6 +270,8 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 }
 @media (max-width:700px){
   :root{--lab:7em}
+  .crow{grid-template-columns:minmax(0,1fr)}
+  .cbtns .btn{flex:1;min-width:0}
   nav.tabs{padding-top:8px;padding-bottom:8px}
   nav.tabs button[data-tab]{display:none}
   nav.tabs .menubtn{display:inline-flex;flex:1;justify-content:flex-start;gap:12px;min-height:46px;padding:8px 14px;border-radius:12px;background:rgba(191,227,238,.12);color:#fbfbf2;font-weight:700;font-size:16px}
@@ -278,7 +309,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
   .route b{font-size:18px}
   .plate{font-size:20px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -306,6 +337,30 @@ const nice=s=>{const d=new Date(s+'T00:00');return d.toLocaleDateString('en-IN',
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16);
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
 const num=v=>v!==''&&v!=null&&isFinite(+v);
+const fmtPhone=p=>{const d=String(p||'').replace(/\D/g,'');if(d.length===10)return d.slice(0,5)+' '+d.slice(5);if(d.length===12&&d.startsWith('91'))return '+91 '+d.slice(2,7)+' '+d.slice(7);return String(p||'')};
+const isD=v=>/^\d{4}-\d\d-\d\d$/.test(v);
+const dayList=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+const dObj=d=>new Date(d+'T00:00');
+const wd=d=>dObj(d).toLocaleDateString('en-IN',{weekday:'short'});
+const mon=d=>dObj(d).toLocaleDateString('en-IN',{month:'short'});
+const dnum=d=>dObj(d).getDate();
+const addDay=(d,n)=>{const x=dObj(d);x.setDate(x.getDate()+n);return ymd(x)};
+function dayChips(v){const L=dayList(v);if(!L.length)return '<span class="dchip all">All event days</span>';
+  const ok=[...new Set(L.filter(isD))].sort(),bad=L.filter(x=>!isD(x)),runs=[];
+  for(const d of ok){const r=runs[runs.length-1];if(r&&addDay(r[1],1)===d)r[1]=d;else runs.push([d,d])}
+  return '<div class="dchips">'+runs.map(([a,b])=>{if(a===b)return `<span class="dchip"><b>${wd(a)} ${dnum(a)} ${mon(a)}</b></span>`;
+    const n=Math.round((dObj(b)-dObj(a))/864e5)+1;return `<span class="dchip"><b>${dnum(a)}${mon(a)!==mon(b)?' '+mon(a):''} – ${dnum(b)} ${mon(b)}</b><small>${wd(a)} to ${wd(b)}, ${n} days</small></span>`}).join('')
+    +bad.map(x=>`<span class="dchip bad" title="Not a date the planner can read">${esc(x)}</span>`).join('')+'</div>'}
+function eventDays(){const set=new Set();(S.travels||[]).forEach(t=>isD(t.date||'')&&set.add(t.date));
+  (S.guests||[]).forEach(g=>[[g.checkin,g.checkout],[g.checkin2,g.checkout2]].forEach(([a,b])=>{if(isD(a||'')&&isD(b||'')){let d=a;for(let k=0;d<=b&&k<40;k++){set.add(d);d=addDay(d,1)}}}));
+  (S.cabs||[]).forEach(c=>dayList(c.dates).filter(isD).forEach(x=>set.add(x)));
+  Object.values(cfg().blocks||{}).forEach(o=>Object.keys(o||{}).filter(isD).forEach(x=>set.add(x)));
+  const a=[...set].sort();if(!a.length)return [ymd(new Date())];
+  const out=[];for(let d=a[0];d<=a[a.length-1]&&out.length<31;d=addDay(d,1))out.push(d);return out}
+function dayPick(k,val){const on=new Set(dayList(val));const days=[...new Set([...eventDays(),...[...on].filter(isD)])].sort();
+  return `<div class="daypick"><input type="hidden" name="${k}" value="${esc(dayList(val).join(', '))}"><div class="days" role="group" aria-label="Booked days">${days.map(d=>`<button type="button" class="day${on.has(d)?' on':''}" aria-pressed="${on.has(d)}" data-day="${d}"><small>${wd(d)}</small><b>${dnum(d)}</b><small>${mon(d)}</small></button>`).join('')}</div><div class="note">Tap the days this cab is booked. Leave all unselected for every event day.</div></div>`}
+function wireDays(root){root.querySelectorAll('.daypick').forEach(w=>w.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);
+  w.querySelector('input').value=[...w.querySelectorAll('[data-day][aria-pressed=true]')].map(x=>x.dataset.day).join(', ')}))}
 const ago=t=>{if(!t)return 'never';const s=(Date.now()-new Date(t))/1000;if(s<60)return Math.round(s)+'s ago';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
 const nav=(lat,lng)=>'https://www.google.com/maps/dir/?api=1&destination='+lat+','+lng;
@@ -455,7 +510,7 @@ const TI={plan:'plan',guests:'ids',map:'map',tickets:'ticket',cabs:'car',places:
 async function refresh(){try{const d=await api.load();S={...S,...d}}catch(e){if(/pin/i.test(e.message)){askPin(e.message);return false}toast('Load failed: '+e.message);return false}return true}
 function shell(){
   const c=cfg();
-  $('#app').innerHTML=`<header class="desk"><div class="top"><div class="brand"><span class="mark" aria-hidden="true"></span><div><h1>${esc(c.event)}</h1><div class="sub">Cab desk</div></div></div><span class="badge ${LIVE?'live':''}">${LIVE?'Live'+(S.me?' · '+esc(S.me):''):'Demo: sample data in this browser'}</span></div>
+  $('#app').innerHTML=`<header class="desk"><div class="top"><div class="brand"><span class="mark" aria-hidden="true"></span><div><h1>${esc(c.event)}</h1><div class="sub">Cab desk</div></div></div><span class="badge ${LIVE?'live':''}">${LIVE?'<span class="ping" aria-hidden="true"></span>Live'+(S.me?' · '+esc(S.me):''):'Demo: sample data in this browser'}</span></div>
 </header>
   <nav class="tabs" aria-label="Sections"><button class="menubtn" id="menubtn" aria-haspopup="dialog" aria-label="Open sections menu">${ico('menu')}<span id="curtab"></span></button>${TABS.map(([k,v])=>`<button data-tab="${k}" aria-current="${k===tab}">${ico(TI[k])}${v}</button>`).join('')}</nav><main id="main"></main>
   <dialog id="menu" class="menu" aria-label="Sections"><div class="menu-in"><div class="menu-h"><b>${esc(c.event)}</b><button id="menux" aria-label="Close menu">${ico('close')}</button></div>
@@ -468,10 +523,11 @@ function render(){
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));const ct=$('#curtab');if(ct){const T=TABS.find(x=>x[0]===tab)||TABS[0];ct.innerHTML=ico(TI[T[0]])+esc(T[1])}
   const P=plan();({plan:rPlan,guests:rGuests,map:rMap,tickets:rTickets,cabs:rCabs,places:rPlaces,settings:rSettings}[tab]||rPlan)(P);
   const c=cfg();if(tab==='plan'||!tab){const telh=p=>{const t=tel(p);return 'tel:'+(t.length===10?'+91'+t:t)},odd=p=>tel(p).replace(/^\+?91/,'').length!==10;
-    const btns=(n,p)=>`<div class="row"><a class="btn pri" href="${esc(telh(p))}">${ico('call')}Call</a><a class="btn" href="${esc(wa(p,'Hi '+n+', regarding '+c.event+': '))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a></div>`;
+    const btns=(n,p)=>`<div class="cbtns"><a class="btn pri" href="${esc(telh(p))}">${ico('call')}Call</a><a class="btn" href="${esc(wa(p,'Hi '+n+', regarding '+c.event+': '))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp</a></div>`;
     const team=String(c.team||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(x=>x[0]&&x[2]);
-    let h='';if(c.vendorPhone)h+=`<div class="vend"><div><div class="note" style="color:inherit;opacity:.85">Cab coordinator – all taxi bookings & changes</div><b style="font-size:22px">${esc(c.vendorName||'Cab coordinator')}</b> <span>${esc(c.vendorPhone)}</span></div>${btns(c.vendorName||'',c.vendorPhone)}</div>`;
-    if(team.length)h+=`<div class="vend alt"><div class="note">${esc(team[0][1]||'Team')} – support on the ground</div>${team.map(([n,r,p])=>`<div class="row" style="justify-content:space-between"><div><b style="font-size:19px">${esc(n)}</b> <span>${esc(p)}</span>${odd(p)?' <span class="warn">(number to confirm)</span>':''}</div>${btns(n,p)}</div>`).join('')}</div>`;
+    const crow=(n,p,w)=>`<div class="crow"><div class="cwho"><b>${esc(n)}</b><span class="cnum">${esc(fmtPhone(p))}</span>${w?'<span class="st miss">Number to confirm</span>':''}</div>${btns(n,p)}</div>`;
+    let h='';if(c.vendorPhone)h+=`<section class="contacts"><div class="clab">${ico('car')}Cab coordinator – all taxi bookings & changes</div>${crow(c.vendorName||'Cab coordinator',c.vendorPhone,false)}</section>`;
+    if(team.length)h+=`<section class="contacts"><div class="clab">${ico('guests')}${esc(team[0][1]||'Team')} – support on the ground</div>${team.map(([n,r,p])=>crow(n,p,odd(p))).join('')}</section>`;
     h+=stayPanel();if(h){$('#main').insertAdjacentHTML('afterbegin',h);wireStay()}}
   autoPublish(P);
 }
@@ -578,13 +634,14 @@ function sendTo(cid,pid){
 /* generic CRUD tab */
 function crud(table,fields,cols,opts={}){
   const m=$('#main'),items=S[table];let edit=null;
-  const form=()=>`<form class="form" id="cf">${fields.map(f=>`<label>${f.l}${f.o?`<select name="${f.k}">${(typeof f.o==='function'?f.o():f.o).map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${edit&&String(edit[f.k])===String(v)?'selected':''}>${esc(t)}</option>`}).join('')}</select>`:
+  const form=()=>`<form class="form" id="cf">${fields.map(f=>f.t==='days'?`<div class="lab">${f.l}${dayPick(f.k,edit?edit[f.k]:'')}</div>`:`<label>${f.l}${f.o?`<select name="${f.k}">${(typeof f.o==='function'?f.o():f.o).map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${edit&&String(edit[f.k])===String(v)?'selected':''}>${esc(t)}</option>`}).join('')}</select>`:
       `<input name="${f.k}" type="${f.t||'text'}" ${f.req?'required':''} placeholder="${esc(f.ph||'')}" value="${esc(edit?(f.get?f.get(edit):edit[f.k]??''):f.d??'')}" ${f.t==='number'?'step="any"':''}>`}</label>`).join('')}
     <div class="row"><button class="pri">${edit?'Save changes':'Add'}</button>${edit?'<button type="button" id="cancel">Cancel</button>':''}</div></form>`;
   const draw=()=>{
     const list=opts.filter?items.filter(opts.filter):items;
     m.innerHTML=(opts.head||'')+form()+(opts.mid||'')+`<h2>${list.length} ${opts.noun||'rows'}</h2><table class="stack"><thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join('')}<th></th></tr></thead><tbody>
     ${list.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join('')}<td><div class="row"><button class="sm" data-e="${r.id}">${ico('edit')}Edit</button><button class="sm" data-d="${r.id}">${ico('del')}Delete</button></div></td></tr>`).join('')}</tbody></table>`+(opts.foot||'');
+    wireDays(m);
     $('#cf').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),row={...(edit||{}),id:edit?.id||uid()};
       for(const f of fields){let v=fd.get(f.k);if(f.t==='number')v=v===''?null:+v;row[f.k]=v}
       if(opts.prep)opts.prep(row);
@@ -620,9 +677,9 @@ function rTickets(){
 const link=x=>location.origin+location.pathname+'?cab='+encodeURIComponent(x.token);
 function rCabs(){
   crud('cabs',[{k:'number',l:'Cab number',req:1,ph:'WB 74 A 1234'},{k:'driver',l:'Driver name',req:1},{k:'phone',l:'Driver phone',t:'tel'},{k:'kind',l:'Vehicle',ph:'Innova / Dzire'},
-    {k:'seats',l:'Guest seats',t:'number',d:4},{k:'dates',l:'Booked dates (blank = all)',ph:'2026-12-18, 2026-12-19'},{k:'dedicated',l:'Dedicated to (blank = pickup/drop pool)',ph:'e.g. Ajit Agarwal family'}],
+    {k:'seats',l:'Guest seats',t:'number',d:4},{k:'dates',l:'Booked days',t:'days'},{k:'dedicated',l:'Dedicated to (blank = pickup/drop pool)',ph:'e.g. Ajit Agarwal family'}],
     [['Cab',r=>`<b>${esc(r.number)}</b><div class="note">${esc(r.kind)} · ${esc(r.seats)} seats</div>`],['Driver',r=>esc(r.driver)+(r.phone?`<div class="note">${esc(r.phone)}</div>`:'')],
-     ['Dates',r=>esc(r.dates||'All event days')+(r.dedicated?`<div class="note">Dedicated: ${esc(r.dedicated)}</div>`:'')],['Driver app link',r=>`<div class="row"><button class="sm" data-copy="${esc(r.id)}">${ico('copy')}Copy link</button>${r.phone?`<a class="btn sm" href="${esc(wa(r.phone,'Namaste '+r.driver+'. Please open this link on your phone for '+cfg().event+' cab duty, tap START DUTY and keep it open: '+link(r)))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp it</a>`:''}<a class="btn sm" href="${esc(link(r))}" target="_blank" rel="noopener">${ico('open')}Open</a></div>`]],
+     ['Booked days',r=>dayChips(r.dates)+(r.dedicated?`<div class="note" style="margin-top:6px">${ico('guests')}Dedicated to ${esc(r.dedicated)}</div>`:'')],['Driver app link',r=>`<div class="row"><button class="sm" data-copy="${esc(r.id)}">${ico('copy')}Copy link</button>${r.phone?`<a class="btn sm" href="${esc(wa(r.phone,'Namaste '+r.driver+'. Please open this link on your phone for '+cfg().event+' cab duty, tap START DUTY and keep it open: '+link(r)))}" target="_blank" rel="noopener">${ico('wa')}WhatsApp it</a>`:''}<a class="btn sm" href="${esc(link(r))}" target="_blank" rel="noopener">${ico('open')}Open</a></div>`]],
     {noun:'cabs',head:'<p class="note">Each driver gets a private link. It opens the driver screen: live GPS sharing, their trips, and your instructions. No app install needed.</p>',
      prep:r=>{if(!r.token)r.token='d'+uid()},
      after:()=>document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const x=cab(b.dataset.copy);navigator.clipboard.writeText(link(x)).then(()=>toast('Link copied'),()=>toast(link(x)))})});
@@ -1075,7 +1132,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v16-2026-12-15';
+const BUILD='v17-2026-12-15';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

@@ -328,7 +328,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 /* ===== Backend config: filled in at setup. Empty = demo mode (sample data in this browser only). ===== */
 const CFG={url:'https://zlnajqfumorszcxchpog.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpsbmFqcWZ1bW9yc3pjeGNocG9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNTY1NjMsImV4cCI6MjExMjYzMjU2M30.byBQaRt3Oz5sy6JR72J-8FEhrrt6hhxyml5mjVnx_Gc'};
 const LIVE=!!(CFG.url&&CFG.key);
-const DEF={event:'Wedding',speed:24,arrWait:20,flightReport:120,trainReport:45,window:45,defTravel:40,desk:''};
+const DEF={event:'Wedding',speed:24,arrWait:20,flightReport:120,trainReport:45,window:45,defTravel:40,gap:20,desk:''};
 const DK='wcab-demo-v1',PK='wcab-pin';
 const $=s=>document.querySelector(s);
 /* Icons: Heroicons v2.2.0, 24px outline (MIT licence, Tailwind Labs, heroicons.com) */
@@ -474,29 +474,38 @@ function plan(){
   for(const t of trips)(days[t.date]||(days[t.date]={date:t.date,trips:[]})).trips.push(t);
   const onDate=(x,dt)=>x.dates.split(',').map(s=>s.trim()).includes(dt);
   for(const x of S.cabs)if(x.dedicated&&x.dates)for(const dt of x.dates.split(',').map(s=>s.trim()).filter(v=>/^\d{4}-\d\d-\d\d$/.test(v)))days[dt]||(days[dt]={date:dt,trips:[]});
+  /* Cabs: trips are shared evenly between the booked pool cabs ("spread"). The fewest-cabs packing ("pack") is also
+     worked out: it gives the minimum count shown as "cabs needed", and is used instead if spreading would need an extra cab. */
+  const GAP=Math.max(0,+(c.gap??20)||0);
+  const assign=(d,avail,mode)=>{
+    const st={};for(const x of avail)st[x.id]={free:-Infinity,at:null,used:false,busy:0,trips:[]};
+    const extras=[],asg=[];
+    const fit=(s,t)=>s.free+(s.at?travel(s.at,t.from)+GAP:0)*M<=t.pick;
+    for(const t of d.trips){
+      const lock=tstate(t.id).cab_id;let id=null,warn='',locked=false;
+      if(lock&&st[lock]){id=lock;locked=true;if(!fit(st[lock],t))warn='Locked cab is still busy on its previous trip'}
+      else{let best=null,bs=Infinity;
+        for(const x of avail){const s=st[x.id],seats=+x.seats||4;if(seats<t.pax||!fit(s,t))continue;
+          const dh=s.at?travel(s.at,t.from):0;
+          const score=mode==='spread'?s.trips.length*1e9+s.busy*1e4+dh*10+seats:(s.used?(t.pick-s.free):1e13+seats);
+          if(score<bs){bs=score;best=x.id}}
+        id=best}
+      if(!id){let e=extras.find(e=>fit(e,t));
+        if(!e){e={id:'X'+(extras.length+1),free:-Infinity,at:null,used:true,busy:0,trips:[],extra:true};extras.push(e)}
+        const dh=e.at?travel(e.at,t.from):0;e.free=t.end;e.at=t.to;e.busy+=t.tr+dh;e.trips.push(t);asg.push({t,cab:e.id,dh,warn,locked});continue}
+      const s=st[id],dh=s.at?travel(s.at,t.from):0;s.free=Math.max(s.free,t.end);s.at=t.to;s.used=true;s.busy+=t.tr+dh;s.trips.push(t);asg.push({t,cab:id,dh,warn,locked});
+    }
+    return {st,extras,asg,used:avail.filter(x=>st[x.id].used).length};
+  };
   for(const d of Object.values(days)){
     const avail=S.cabs.filter(x=>!x.dedicated&&(!x.dates||onDate(x,d.date)));
     d.ded=S.cabs.filter(x=>x.dedicated&&x.dates&&onDate(x,d.date));
-    const st={};for(const x of avail)st[x.id]={free:-Infinity,at:null,used:false,busy:0,trips:[]};
-    const extras=[];
-    const fit=(s,t)=>s.free+(s.at?travel(s.at,t.from):0)*M<=t.pick;
-    for(const t of d.trips){
-      const lock=tstate(t.id).cab_id;let id=null;
-      if(lock&&st[lock]){id=lock;if(!fit(st[lock],t))t.warn='Locked cab is still busy on its previous trip';t.locked=true}
-      else{
-        let best=null,bs=Infinity;
-        for(const x of avail){const s=st[x.id];if((+x.seats||4)<t.pax||!fit(s,t))continue;
-          const score=s.used?(t.pick-s.free):1e13+(+x.seats||4);if(score<bs){bs=score;best=x.id}}
-        if(best)id=best;else{
-          let e=extras.find(e=>fit(e,t));
-          if(!e){e={id:'X'+(extras.length+1),free:-Infinity,at:null,used:true,busy:0,trips:[],extra:true};extras.push(e)}
-          e.dh=e.at?travel(e.at,t.from):0;e.free=t.end;e.at=t.to;e.busy+=t.tr+e.dh;e.trips.push(t);t.cab=e.id;t.dh=e.dh;continue;
-        }
-      }
-      const s=st[id];t.dh=s.at?travel(s.at,t.from):0;s.free=Math.max(s.free,t.end);s.at=t.to;s.used=true;s.busy+=t.tr+t.dh;s.trips.push(t);t.cab=id;
-    }
-    d.st=st;d.extras=extras;d.used=avail.filter(x=>st[x.id].used);d.avail=avail;
-    d.pool=d.used.length+extras.length;d.needed=d.pool+d.ded.length;d.guests=d.trips.reduce((a,t)=>a+t.pax,0);
+    const pack=assign(d,avail,'pack'),spread=assign(d,avail,'spread'),R=spread.extras.length>pack.extras.length?pack:spread;
+    for(const x of R.asg){const t=x.t;t.cab=x.cab;t.dh=x.dh;if(x.warn)t.warn=x.warn;else delete t.warn;if(x.locked)t.locked=true;else delete t.locked}
+    d.st=R.st;d.extras=R.extras;d.used=avail.filter(x=>R.st[x.id].used);d.avail=avail;d.spread=R===spread;d.gap=GAP;
+    d.toBook=R.extras.length;
+    d.pool=Math.min(pack.used+pack.extras.length,spread.used+spread.extras.length);
+    d.needed=d.pool+d.ded.length;d.guests=d.trips.reduce((a,t)=>a+t.pax,0);
     d.arrivals=d.trips.filter(t=>t.arr).length;d.departures=d.trips.length-d.arrivals;
   }
   return {trips,days:Object.values(days).sort((a,b)=>a.date<b.date?-1:1)};
@@ -544,14 +553,14 @@ function render(){
 }
 function daysTable(P){return `<h2>Cabs needed per date</h2>
   <div class="scroll"><table class="stack days"><thead><tr><th>Date</th><th>Pickups</th><th>Drops</th><th>Guests</th><th>Pickup/drop cabs</th><th>Dedicated</th><th>Total cabs</th><th>Drivers on duty</th></tr></thead><tbody>
-  ${P.days.map(x=>`<tr><td>${nice(x.date)}</td><td>${x.arrivals||0}</td><td>${x.departures||0}</td><td>${x.guests||0}</td><td>${x.pool}${x.pool>x.avail.length?` <span class="warn">(+${x.pool-x.avail.length} to book)</span>`:''}</td><td>${x.ded.length||'–'}</td><td><b>${x.needed}</b></td><td>${[...x.used,...x.ded].map(c=>esc(c.driver)).join(', ')||'—'}</td></tr>`).join('')}
+  ${P.days.map(x=>`<tr><td>${nice(x.date)}</td><td>${x.arrivals||0}</td><td>${x.departures||0}</td><td>${x.guests||0}</td><td>${x.pool}${x.toBook?` <span class="warn">(+${x.toBook} to book)</span>`:''}</td><td>${x.ded.length||'–'}</td><td><b>${x.needed}</b></td><td>${[...x.used,...x.ded].map(c=>esc(c.driver)).join(', ')||'—'}</td></tr>`).join('')}
   </tbody></table></div>`}
 function rPlan(P){
   const m=$('#main');
   if(!P.days.length){m.innerHTML='<h2>No trips yet</h2><p>Add guest train and flight tickets in the Tickets tab, and the cab plan appears here.</p>';return}
   if(!selDate||!P.days.find(d=>d.date===selDate)){const today=ymd(new Date());selDate=(P.days.find(d=>d.date>=today)||P.days[0]).date}
   const d=P.days.find(x=>x.date===selDate);
-  const short=d.pool-d.avail.length;
+  const short=d.toBook;
   const rows=[...d.used.map(x=>({id:x.id,label:x.number,sub:x.driver,s:d.st[x.id]})),...d.extras.map(e=>({id:e.id,label:'Extra cab '+e.id.slice(1),sub:'to book',s:e}))];
   const dedTxt=d.ded.length?`<p><b>${d.ded.length} dedicated cab${d.ded.length>1?'s':''}</b> on this day: ${[...new Set(d.ded.map(x=>x.dedicated))].map(g=>esc(g)+' ('+d.ded.filter(x=>x.dedicated===g).length+')').join(', ')}. Counted in the total, kept out of pickups and drops.</p>`:'';
   if(!d.trips.length){m.innerHTML=`<div class="chips" role="group" aria-label="Dates">${P.days.map(x=>`<button class="chip" data-date="${x.date}" aria-pressed="${x.date===selDate}">${nice(x.date)}<b>${x.needed}</b><span class="note">cabs · ${x.trips.length} trips</span></button>`).join('')}</div><div class="kpis"><div class="kpi"><b>${d.needed}</b>cabs needed on ${nice(d.date)}</div></div>${dedTxt}<p class="note">No station or airport trips on this day.</p>`+daysTable(P);m.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selDate=b.dataset.date;render()});return}
@@ -569,6 +578,7 @@ function rPlan(P){
   ${dedTxt}
   ${short>0?`<p class="warn">${ico('warn')}Book ${short} more cab${short>1?'s':''} for ${nice(d.date)}, or move some guests to shared trips.</p>`:''}
   ${idleCabs.length?`<p class="note">Free all day on ${nice(d.date)}: ${idleCabs.map(x=>esc(x.number+' · '+x.driver)).join(', ')}. Keep them on standby at the venue or release them.</p>`:''}
+  ${d.avail.length>1&&d.trips.length?`<p class="note">${d.spread?'Trips are shared evenly between the booked cabs':'Trips are packed onto fewer cabs on this day, so no extra cab is needed'}, with at least ${d.gap} minutes between one trip and the next for the same cab.</p>`:''}
   <p class="note" id="pubst">${LIVE?'Updating drivers…':'Demo mode: open a driver link from Cabs & drivers to see the driver screen.'}</p>
   <h2>Cab timeline</h2>
   <div class="gantt"><div class="gin"><div class="axis"><span>${hm(lo0)}</span><span>${hm(new Date(lo+Math.round(H/2)*36e5))}</span><span>${hm(hi0)}</span></div>
@@ -1094,7 +1104,7 @@ async function viewDoc(id){
 }
 function rSettings(){
   const c=cfg(),F=[['event','Event name','text'],['vendorName','Cab coordinator name (shown on Cab plan)','text'],['vendorPhone','Cab coordinator phone','tel'],['team','Team contacts – one per line: Name | Team | Phone','textarea'],['desk','Travel desk phone (shown to drivers)','tel'],['speed','Average road speed, km/h','number'],['arrWait','Minutes after arrival before cab leaves (luggage)','number'],
-    ['flightReport','Reach airport before flight, minutes','number'],['trainReport','Reach station before train, minutes','number'],['window','Share a cab if arrivals are within, minutes','number'],['defTravel','Drive time when a place has no position, minutes','number']];
+    ['flightReport','Reach airport before flight, minutes','number'],['trainReport','Reach station before train, minutes','number'],['window','Share a cab if arrivals are within, minutes','number'],['defTravel','Drive time when a place has no position, minutes','number'],['gap','Gap between a cab\'s trips (delays, luggage), minutes','number']];
   $('#main').innerHTML=`<h2>Planning rules</h2><form class="form" id="setf">${F.map(([k,l,t])=>t==='textarea'?`<label style="grid-column:1/-1">${l}<textarea name="${k}" style="min-height:80px">${esc(c[k]||'')}</textarea></label>`:`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k]??'')}"></label>`).join('')}<div><button class="pri">Save</button></div></form>
   <h2>Data</h2><p class="note">${LIVE?'Live mode: everything is stored in your Supabase database and shared with drivers.':'Demo mode: data lives only in this browser. Driver links work only on this same device until the live database is connected.'}</p>
   ${LIVE&&S.owner?`<h2>Team logins</h2><p class="note">Give each planner their own PIN. Uploads show who added them. Remove a PIN to cut access at once.</p><div id="staff" class="note">Loading…</div>
@@ -1179,7 +1189,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v20-2026-12-15';
+const BUILD='v21-2026-12-15';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

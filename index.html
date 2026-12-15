@@ -163,7 +163,7 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 .dchip.all{background:var(--land);border:1px dashed var(--line);font-size:14px;font-weight:600}
 .dchip.bad{background:var(--warn);color:var(--on-warn)}.dchip.bad small{color:inherit;opacity:.9}
 .lab{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600;grid-column:1/-1}
-.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.daypick .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .day{flex:none;display:grid;gap:0;min-width:56px;min-height:64px;padding:6px 8px;border-radius:12px;line-height:1.15;text-align:center}
 .day b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
 .day small{font-size:11px;font-weight:600;color:var(--mute)}
@@ -1139,7 +1139,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v18-2026-12-15';
+const BUILD='v19-2026-12-15';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

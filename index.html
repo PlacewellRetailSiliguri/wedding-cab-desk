@@ -161,13 +161,14 @@ dialog.wide{max-width:min(96vw,1000px);width:96vw;max-height:92vh}
 .dchip b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dchip small{font-size:12px;color:var(--mute);font-weight:600}
 .dchip.all{background:var(--land);border:1px dashed var(--line);font-size:14px;font-weight:600}
-.dchip.bad{background:var(--warn);color:var(--on-warn)}
+.dchip.bad{background:var(--warn);color:var(--on-warn)}.dchip.bad small{color:inherit;opacity:.9}
 .lab{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600;grid-column:1/-1}
 .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .day{flex:none;display:grid;gap:0;min-width:56px;min-height:64px;padding:6px 8px;border-radius:12px;line-height:1.15;text-align:center}
 .day b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
 .day small{font-size:11px;font-weight:600;color:var(--mute)}
 .day.on{background:var(--sea);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.day.out{border-style:dashed;border-color:var(--warn)}.day.out.on{background:var(--warn);color:var(--on-warn)}.day.out.on b,.day.out.on small{color:inherit}
 .daypick .note{font-weight:500}
 /* uploads */
 .bi{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}
@@ -345,20 +346,26 @@ const wd=d=>dObj(d).toLocaleDateString('en-IN',{weekday:'short'});
 const mon=d=>dObj(d).toLocaleDateString('en-IN',{month:'short'});
 const dnum=d=>dObj(d).getDate();
 const addDay=(d,n)=>{const x=dObj(d);x.setDate(x.getDate()+n);return ymd(x)};
+function eventDays(){const core=new Set();(S.travels||[]).forEach(t=>isD(t.date||'')&&core.add(t.date));
+  (S.guests||[]).forEach(g=>[[g.checkin,g.checkout],[g.checkin2,g.checkout2]].forEach(([a,b])=>{if(isD(a||'')&&isD(b||'')){let d=a;for(let k=0;d<=b&&k<40;k++){core.add(d);d=addDay(d,1)}}}));
+  Object.values(cfg().blocks||{}).forEach(o=>Object.keys(o||{}).filter(isD).forEach(x=>core.add(x)));
+  let a=[...core].sort();
+  if(!a.length)a=[...new Set((S.cabs||[]).flatMap(c=>dayList(c.dates).filter(isD)))].sort();
+  if(!a.length){const t=ymd(new Date());return Array.from({length:7},(_,i)=>addDay(t,i))}
+  /* the busiest 31-day stretch, so one stray or mistyped date cannot pull the list away from the event */
+  let best=0,bi=0;for(let i=0,j=0;i<a.length;i++){while(j<a.length&&a[j]<=addDay(a[i],30))j++;if(j-i>best){best=j-i;bi=i}}
+  const start=a[bi];let end=start;for(let k=bi;k<a.length&&a[k]<=addDay(start,30);k++)end=a[k];
+  const out=[];for(let d=start;d<=end;d=addDay(d,1))out.push(d);return out}
 function dayChips(v){const L=dayList(v);if(!L.length)return '<span class="dchip all">All event days</span>';
+  const W=new Set(eventDays()),Y=[...W][0].slice(0,4),lab=d=>`${dnum(d)} ${mon(d)}${d.slice(0,4)!==Y?' '+d.slice(0,4):''}`;
   const ok=[...new Set(L.filter(isD))].sort(),bad=L.filter(x=>!isD(x)),runs=[];
   for(const d of ok){const r=runs[runs.length-1];if(r&&addDay(r[1],1)===d)r[1]=d;else runs.push([d,d])}
-  return '<div class="dchips">'+runs.map(([a,b])=>{if(a===b)return `<span class="dchip"><b>${wd(a)} ${dnum(a)} ${mon(a)}</b></span>`;
-    const n=Math.round((dObj(b)-dObj(a))/864e5)+1;return `<span class="dchip"><b>${dnum(a)}${mon(a)!==mon(b)?' '+mon(a):''} – ${dnum(b)} ${mon(b)}</b><small>${wd(a)} to ${wd(b)}, ${n} days</small></span>`}).join('')
+  return '<div class="dchips">'+runs.map(([a,b])=>{const out=!(W.has(a)&&W.has(b)),cls=out?' bad':'',tip=out?' title="Outside the event dates – check this cab"':'';
+    if(a===b)return `<span class="dchip${cls}"${tip}><b>${wd(a)} ${lab(a)}</b>${out?'<small>Outside the event dates</small>':''}</span>`;
+    const n=Math.round((dObj(b)-dObj(a))/864e5)+1;return `<span class="dchip${cls}"${tip}><b>${dnum(a)}${mon(a)!==mon(b)?' '+mon(a):''} – ${lab(b)}</b><small>${out?'Outside the event dates':`${wd(a)} to ${wd(b)}, ${n} days`}</small></span>`}).join('')
     +bad.map(x=>`<span class="dchip bad" title="Not a date the planner can read">${esc(x)}</span>`).join('')+'</div>'}
-function eventDays(){const set=new Set();(S.travels||[]).forEach(t=>isD(t.date||'')&&set.add(t.date));
-  (S.guests||[]).forEach(g=>[[g.checkin,g.checkout],[g.checkin2,g.checkout2]].forEach(([a,b])=>{if(isD(a||'')&&isD(b||'')){let d=a;for(let k=0;d<=b&&k<40;k++){set.add(d);d=addDay(d,1)}}}));
-  (S.cabs||[]).forEach(c=>dayList(c.dates).filter(isD).forEach(x=>set.add(x)));
-  Object.values(cfg().blocks||{}).forEach(o=>Object.keys(o||{}).filter(isD).forEach(x=>set.add(x)));
-  const a=[...set].sort();if(!a.length)return [ymd(new Date())];
-  const out=[];for(let d=a[0];d<=a[a.length-1]&&out.length<31;d=addDay(d,1))out.push(d);return out}
-function dayPick(k,val){const on=new Set(dayList(val));const days=[...new Set([...eventDays(),...[...on].filter(isD)])].sort();
-  return `<div class="daypick"><input type="hidden" name="${k}" value="${esc(dayList(val).join(', '))}"><div class="days" role="group" aria-label="Booked days">${days.map(d=>`<button type="button" class="day${on.has(d)?' on':''}" aria-pressed="${on.has(d)}" data-day="${d}"><small>${wd(d)}</small><b>${dnum(d)}</b><small>${mon(d)}</small></button>`).join('')}</div><div class="note">Tap the days this cab is booked. Leave all unselected for every event day.</div></div>`}
+function dayPick(k,val){const on=new Set(dayList(val)),W=eventDays(),WS=new Set(W);const days=[...new Set([...W,...[...on].filter(isD)])].sort();
+  return `<div class="daypick"><input type="hidden" name="${k}" value="${esc(dayList(val).join(', '))}"><div class="days" role="group" aria-label="Booked days">${days.map(d=>`<button type="button" class="day${on.has(d)?' on':''}${WS.has(d)?'':' out'}" aria-pressed="${on.has(d)}" data-day="${d}"${WS.has(d)?'':' title="Outside the event dates"'}><small>${wd(d)}</small><b>${dnum(d)}</b><small>${mon(d)}${WS.has(d)?'':' '+d.slice(0,4)}</small></button>`).join('')}</div><div class="note">Tap the days this cab is booked. Leave all unselected for every event day.</div></div>`}
 function wireDays(root){root.querySelectorAll('.daypick').forEach(w=>w.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);
   w.querySelector('input').value=[...w.querySelectorAll('[data-day][aria-pressed=true]')].map(x=>x.dataset.day).join(', ')}))}
 const ago=t=>{if(!t)return 'never';const s=(Date.now()-new Date(t))/1000;if(s<60)return Math.round(s)+'s ago';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'};
@@ -1132,7 +1139,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v17-2026-12-15';
+const BUILD='v18-2026-12-15';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

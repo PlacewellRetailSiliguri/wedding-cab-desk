@@ -701,7 +701,7 @@ function render(){
     const crow=(n,p,w)=>`<div class="crow"><div class="cwho"><b>${esc(n)}</b><span class="cnum">${esc(fmtPhone(p))}</span>${w?'<span class="st miss">Number to confirm</span>':''}</div>${btns(n,p)}</div>`;
     let h='';if(c.vendorPhone)h+=`<section class="contacts"><div class="clab">${ico('car')}Cab coordinator – all taxi bookings & changes</div>${crow(c.vendorName||'Cab coordinator',c.vendorPhone,false)}</section>`;
     if(team.length)h+=`<section class="contacts"><div class="clab">${ico('guests')}${esc(team[0][1]||'Team')} – support on the ground</div>${team.map(([n,r,p])=>crow(n,p,odd(p))).join('')}</section>`;
-    h+=stayPanel();if(h){$('#main').insertAdjacentHTML('afterbegin',h);wireStay()}
+    if(h)$('#main').insertAdjacentHTML('afterbegin',h);const sp=stayPanel();if(sp){$('#main').insertAdjacentHTML('beforeend',sp);wireStay()}
     const al=alertPanel(P);if(al)$('#main').insertAdjacentHTML('afterbegin','<div id="alertbox">'+al+'</div>')}
   autoPublish(P);
 }
@@ -996,7 +996,7 @@ function stayPanel(){const R=roomNights();const hs=R.hotels.filter(h=>R.nights.s
   return `<div id="stayp" class="panel"><h2 style="margin-top:0">Who is staying where</h2><p class="note" style="margin-top:-6px">Ordered by room. Tap a hotel, then a night.</p>
   <div class="row" style="margin-bottom:8px">${hs.map(h=>`<button class="tog${h===sh?' on':''}" aria-pressed="${h===sh}" data-sh="${esc(h)}">${ico('hotel')}${esc(hShort(h))}</button>`).join('')}</div>
   <div class="row" style="margin-bottom:10px">${ns.map(n=>`<button class="tog night${n===sn?' on':''}" aria-pressed="${n===sn}" data-sn="${n}">${esc(dm(n))}<span>night</span></button>`).join('')}</div>
-  <div style="font-size:16px;margin:4px 0"><b>${rows.length}</b> rooms in use · <b>${ppl}</b> guests${c.booked!=null?` · <b>${c.booked}</b> booked · ${v>0?`<span class="warn">${v} vacant</span>`:v<0?`<span class="warn">${-v} over booking – check</span>`:ico('check')+'full'}`:''}</div>
+  <div style="font-size:16px;margin:4px 0"><b>${c.used}</b> rooms in use · <b>${ppl}</b> guests${c.booked!=null?` · <b>${c.booked}</b> booked · ${v>0?`<span class="warn">${v} vacant</span>`:v<0?`<span class="warn">${-v} over booking – check</span>`:ico('check')+'full'}`:''}</div>
   <div class="row" style="margin:8px 0"><button id="scopy">${ico('copy')}Copy list</button><button id="sfull">${ico('edit')}Enter actual rooms</button></div>
   ${rows.length?`<div style="display:grid;gap:6px">${rows.map(r=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:6px"><div style="min-width:4.2em;text-align:center"><b style="font-size:17px">${esc(r.act||r.room||'TBA')}</b><div class="note" style="font-size:11px">${r.act?'actual':r.room?'tentative':'to allot'}</div></div><div style="flex:1"><b>${esc(r.g.name)}</b> <span class="note">· ${need(r.g)} pax${r.a===sn?' · arrives':''}${r.b===nx(sn)?' · leaves '+esc(dm(r.b)):''}</span>${r.g.phone?`<a class="icall" href="tel:${esc(tel(firstPhone(r.g.phone)))}" aria-label="Call ${esc(r.g.name)}">${ico('call')}</a>`:''}</div><div>${r.ci?`<span class="ok-i" title="Checked in">${ico('checkin')}</span>`:''}</div></div>`).join('')}</div>`:'<p class="note">Nobody allotted to this hotel for this night yet.</p>'}</div>`}
 function wireStay(){const p=$('#stayp');if(!p)return;
@@ -1387,7 +1387,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v25-2026-12-16';
+const BUILD='v26-2026-12-16';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();

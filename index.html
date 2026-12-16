@@ -105,7 +105,9 @@ main.signin h1{margin-bottom:6px}
 .tk{margin-bottom:8px}.tk .sm{margin-top:4px;white-space:nowrap}
 .late{display:flex;gap:6px;align-items:center;color:var(--warn);font-weight:700;font-size:14px;margin-top:2px}
 .geo h3{display:flex;gap:8px;align-items:center;margin:0 0 8px}.geo p{font-size:17px}.geo-a{display:grid;gap:10px;margin-top:14px}.geo-a .btn,.geo-a button{min-height:52px;font-size:17px}
-.dyf{display:grid;gap:12px}.dyf label{display:grid;gap:4px;font-weight:600}
+.dyf{display:grid;gap:12px}
+.dlist{margin:8px 0 12px;padding-left:20px}.dlist li{margin:3px 0}
+button.danger{color:var(--warn);border-color:var(--warn);font-weight:700}.dyf label{display:grid;gap:4px;font-weight:600}
 #print{display:none}
 @page{margin:12mm}
 @media print{
@@ -840,8 +842,8 @@ function confirmBox(q,yes){const dl=$('#dlg');dl.innerHTML=`<p>${esc(q)}</p><div
 const stations=()=>S.places.filter(p=>p.kind==='station').map(p=>[p.id,p.name]);
 const stays=()=>S.places.filter(p=>p.kind!=='station').map(p=>[p.id,p.name]);
 const fromPlaces=()=>[...stations(),...stays()];
-function tkCheck(r){const E={};if(r.dir==='Local'){r.mode='Local';if(r.station===r.stay)E.stay='Pick a different place from the pickup point.'}
-  else{if(r.mode==='Local')r.mode='Train';if(!stations().some(s=>s[0]===r.station))E.station='Choose a station or airport. For hotel to venue trips, set Type to Local trip.'}return E}
+function tkCheck(r){const E={};if(!r.stay)E.stay=r.dir==='Local'?'Choose where the trip goes.':'Choose the hotel.';if(!r.station)E.station=r.dir==='Local'?'Choose where the trip starts.':'Choose the station or airport.';if(r.dir==='Local'){r.mode='Local';if(r.station===r.stay)E.stay='Pick a different place from the pickup point.'}
+  else{if(r.mode==='Local')r.mode='Train';if(r.station&&!stations().some(s=>s[0]===r.station))E.station='Choose a station or airport. For hotel to venue trips, set Type to Local trip.'}return E}
 function tkForm(){const f=$('#cf');if(!f)return;const dir=f.querySelector('[name=dir]');if(!dir)return;const lab=n=>f.querySelector(`[name=${n}]`)?.closest('label');
   const set=(n,t)=>{const l=lab(n);if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.nodeValue=t};
   const u=()=>{const L=dir.value==='Local';set('station',L?'From':'Station / airport');set('stay',L?'To':'Hotel / venue');set('time',L?'Leave at':'Arrival or departure time');
@@ -851,7 +853,7 @@ function rTickets(){
   crud('travels',[
     {k:'guest',l:'Guest / family',req:1},{k:'pax',l:'People',t:'number',d:1},{k:'phone',l:'Guest phone',t:'tel'},
     {k:'dir',l:'Type',o:[['Arrival','Arrival'],['Departure','Departure'],['Local','Local trip (hotel ↔ venue)']]},{k:'mode',l:'By',o:['Train','Flight']},{k:'ref',l:'Train / flight no.',ph:'12343 or 6E 6721'},
-    {k:'station',l:'Station / airport',o:fromPlaces},{k:'stay',l:'Hotel / venue',o:stays},{k:'date',l:'Date',t:'date',req:1},{k:'time',l:'Arrival or departure time',t:'time',req:1},{k:'notes',l:'Notes'}],
+    {k:'station',l:'Station / airport',o:()=>[['','— choose —'],...fromPlaces()]},{k:'stay',l:'Hotel / venue',o:()=>[['','— choose —'],...stays()]},{k:'date',l:'Date',t:'date',req:1},{k:'time',l:'Arrival or departure time',t:'time',req:1},{k:'notes',l:'Notes'}],
     [['Guest',r=>`<b>${esc(r.guest)}</b><div class="note">${esc(r.pax)} pax ${r.phone?'· '+esc(r.phone):''}</div>`],['Type',r=>esc(r.dir==='Local'?'Local trip':r.dir+' · '+r.mode+' '+(r.ref||''))],
      ['When',r=>{const w=wasOf(r);return esc(nice(r.date)+' '+(r.time||'time TBC'))+(w?`<div><span class="st miss">Time changed · was ${esc(w)}</span></div>`:'')+(r.date&&r.time?`<div><button class="sm" data-dly="${esc(r.id)}" style="margin-top:4px">${ico('empty')}Time change</button></div>`:'')}],['Route',r=>esc(r.dir==='Departure'?pname(r.stay)+' → '+pname(r.station):pname(r.station)+' → '+pname(r.stay))],['Guests on ticket',r=>{const ids=idsOf(r.guest_id),gs=ids.map(id=>(S.guests||[]).find(g=>g.id===id)).filter(Boolean);return `${gs.length?`<div class="note">${gs.map(g=>esc(g.name)).join('<br>')}</div>`:'<span class="note">None linked</span>'}<button class="sm" data-tg="${esc(r.id)}" style="margin-top:4px">${ico('link')}Link guests</button>`}],['File',r=>r.doc_id?`<button class="sm" data-view="${esc(r.doc_id)}">${ico('show')}View ticket</button>`:'<span class="note">—</span>']],
     {noun:'tickets',check:tkCheck,head:'<div class="row" style="margin-bottom:10px"><button class="pri" id="tkup">'+ico('upload')+'Upload tickets (PDF / screenshots)</button></div><p class="note">Upload ticket files above, or enter each guest party’s train or flight once. Times are the scheduled arrival (for pickups) or departure (for drops). For hotel to venue runs, choose Type: Local trip and give the time the cab should leave. If a flight or train runs late, use Time change. The plan updates instantly.</p>',
@@ -1052,7 +1054,15 @@ function guestForm(g){
    <label>Notes<input name="notes" value="${esc(e.notes||'')}"></label>
    <div class="row"><button class="pri">Save</button><button type="button" id="gx">Cancel</button>${g?'<button type="button" id="gdel">Delete guest</button>':''}</div></form>`;
   dl.showModal();$('#gx').onclick=()=>dl.close();
-  if($('#gdel'))$('#gdel').onclick=()=>{dl.close();confirmBox('Delete '+g.name+' and their uploaded IDs?',async()=>{try{await api.del('guests',g.id);await refresh();render()}catch(err){toast(err.message)}})};
+  if($('#gdel'))$('#gdel').onclick=()=>{const own=(S.docs||[]).filter(d=>d.guest_id===g.id),kn=k=>(IDK.find(x=>x[0]===k)||[k,k||'File'])[1];
+    const kill=async()=>{dl.close();try{await api.del('guests',g.id);await refresh();render();toast('Deleted')}catch(err){toast(err.message)}};
+    if(!own.length){dl.close();confirmBox('Delete '+g.name+'? No documents are uploaded for this guest.',kill);return}
+    dl.innerHTML=`<div class="geo"><h3>${ico('warn')}${esc(g.name)} has ${own.length} uploaded document${own.length>1?'s':''}</h3>
+      <ul class="dlist">${own.map(d=>`<li>${esc(kn(d.kind))} · ${esc(d.fname||'file')}</li>`).join('')}</ul>
+      <p>Deleting this guest <b>also deletes ${own.length>1?'these documents':'this document'}</b>. ${own.length>1?'They':'It'} cannot be got back.</p>
+      <p class="note">To put people together in one room, edit this entry's name and number of people instead of deleting it. The documents then stay.</p>
+      <div class="geo-a"><button class="pri" id="gkeep">Keep guest and documents</button><button class="danger" id="gkill">Delete guest and ${own.length} document${own.length>1?'s':''}</button></div></div>`;
+    $('#gkeep').onclick=()=>dl.close();$('#gkill').onclick=kill};
   $('#gfm').onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(ev.target),row={...e,id:e.id||uid(),grp:e.grp||'',created_at:e.created_at||new Date().toISOString()};
     for(const k of ['name','phone','hotel','room','checkin','checkout','notes','hotel2','room2','checkin2','checkout2'])row[k]=fd.get(k)||null;row.pax=+fd.get('pax')||1;
     try{await api.upsert('guests',row);await refresh();dl.close();render();toast('Saved')}catch(err){toast(err.message)}};
@@ -1377,7 +1387,7 @@ async function startDriver(tok){
 }
 
 /* auto-update: reload when a newer version of this page is published */
-const BUILD='v24-2026-12-15';
+const BUILD='v25-2026-12-16';
 setInterval(async()=>{if(document.hidden||$('dialog[open]'))return;try{const t=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text());if(t.includes("const BUILD='")&&!t.includes("const BUILD='"+BUILD+"'"))location.reload()}catch(e){}},120000);
 /* installable app (driver links keep their own address when added to an iPhone home screen) */
 if(/[?&]cab=/.test(location.search))document.querySelector('link[rel=manifest]')?.remove();
